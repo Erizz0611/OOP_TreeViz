@@ -2,32 +2,21 @@ package treeviz.model;
 
 import treeviz.trace.TreeSnapshot;
 
-/**
- * Các thao tác chung mà mọi loại cây trong TreeViz đều có.
- * <p>
- * Kỹ thuật OOP minh hoạ: giao diện (interface), lập trình tổng quát {@code <T>}, trừu tượng hoá.
- *
- * @param <T> kiểu nhãn của nút
- */
+// Quy định các thao tác chung mà mọi loại cây phải cung cấp.
 public interface Tree<T> {
 
-    /** @return số nút trong cây */
+    // Đếm số nút đang có trong cây.
     int size();
 
-    /** @return {@code true} nếu cây không có nút nào */
+    // Kiểm tra cây có rỗng hay không.
     boolean isEmpty();
 
-    /**
-     * Chiều cao của cây theo quy ước: cây rỗng = 0, cây chỉ có gốc = 1
-     * (chiều cao của lá = 1).
-     *
-     * @return chiều cao
-     */
+    // Tính chiều cao của cây theo số nút trên đường dài nhất từ gốc.
     int height();
 
-    /** Xoá toàn bộ cây. */
+    // Xoá toàn bộ nút của cây.
     void clear();
 
-    /** @return ảnh chụp bất biến của cây hiện tại (để vẽ và để ghi bước) */
+    // Chụp trạng thái hiện tại để giao diện vẽ lại cây.
     TreeSnapshot snapshot();
 }

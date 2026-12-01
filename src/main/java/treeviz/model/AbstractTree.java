@@ -6,62 +6,48 @@ import java.util.Map;
 import treeviz.trace.NodeSnapshot;
 import treeviz.trace.TreeSnapshot;
 
-/**
- * Phần cài đặt dùng chung của các cây: giữ số nút, cài {@link #isEmpty()} và
- * <b>khung</b> của {@link #snapshot()}.
- * <p>
- * {@code snapshot()} là <i>template method</i>: các bước chung (tạo bảng, gọi thu thập nút,
- * đóng gói {@link TreeSnapshot}) viết một lần ở đây; phần khác nhau giữa các loại cây
- * (đi qua nút thế nào, nút có mấy con) để lớp con cài trong {@link #collectNodes(Map)}.
- * <p>
- * Kỹ thuật OOP minh hoạ: lớp trừu tượng thực thi giao diện, phương thức trừu tượng,
- * {@code protected}, phương thức {@code final}, mẫu Template Method.
- *
- * @param <T> kiểu nhãn của nút
- */
+// Chia sẻ cách đếm nút và chụp trạng thái cho các loại cây.
 public abstract class AbstractTree<T> implements Tree<T> {
 
+    // Số nút hiện có trong cây.
     private int size;
 
+    // Trả về số nút hiện có.
     @Override
     public int size() {
+        // Đọc bộ đếm nút của cây.
         return size;
     }
 
+    // Kiểm tra cây rỗng.
     @Override
     public boolean isEmpty() {
+        // Cây rỗng khi số nút bằng 0.
         return size == 0;
     }
 
-    /**
-     * Cập nhật số nút. {@code protected} vì chỉ lớp con (biết khi nào thêm/xoá nút) mới được đổi.
-     *
-     * @param size số nút mới
-     */
+    // Cập nhật số nút sau khi cấu trúc cây thay đổi.
     protected void setSize(int size) {
+        // Gán giá trị mới cho bộ đếm.
         this.size = size;
     }
 
-    /**
-     * Template method: {@code final} để lớp con không thay đổi được trình tự các bước.
-     */
+    // Chụp trạng thái cây để giao diện có thể vẽ lại.
     @Override
     public final TreeSnapshot snapshot() {
+        // Thu thập ảnh từng nút theo mã định danh.
         Map<Integer, NodeSnapshot> nodes = new LinkedHashMap<Integer, NodeSnapshot>();
         collectNodes(nodes);
+        // Gói mã gốc, danh sách nút và kiểu cây vào một bản chụp.
         return new TreeSnapshot(getRootId(), nodes, isBinary());
     }
 
-    /**
-     * Thêm ảnh chụp của mọi nút vào bảng {@code nodes} (thường theo thứ tự trước).
-     *
-     * @param nodes bảng {@code id → NodeSnapshot} cần điền
-     */
+    // Yêu cầu lớp con đưa ảnh từng nút vào bảng theo mã.
     protected abstract void collectNodes(Map<Integer, NodeSnapshot> nodes);
 
-    /** @return id của gốc, hoặc {@link NodeSnapshot#NO_NODE} nếu cây rỗng */
+    // Lấy mã nút gốc dùng trong bản chụp.
     protected abstract int getRootId();
 
-    /** @return {@code true} nếu là cây nhị phân */
+    // Cho biết bản chụp cần thể hiện cây nhị phân hay cây thường.
     protected abstract boolean isBinary();
 }

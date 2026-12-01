@@ -6,211 +6,208 @@ import java.util.Map;
 
 import treeviz.trace.NodeSnapshot;
 
-/**
- * Cây tổng quát (mỗi nút có bao nhiêu con cũng được), lưu bằng các {@link GeneralTreeNode}
- * theo kiểu con trái nhất – em kế cận phải.
- * <p>
- * Lớp cho phép dựng cây (đặt gốc, thêm con), tìm nút theo nhãn/id, tính độ sâu và chiều cao của một nút.
- * Nhãn có thể trùng nhau (ví dụ cây biểu thức có hai lá {@code a}); khi tìm theo nhãn
- * thì lấy nút gặp đầu tiên theo thứ tự trước.
- * <p>
- * Kỹ thuật OOP minh hoạ: kế thừa lớp trừu tượng, ghi đè, hợp thành (cây sở hữu các nút),
- * lớp tổng quát, đệ quy trên cấu trúc liên kết.
- *
- * @param <T> kiểu nhãn
- */
+// Biểu diễn cây thường, trong đó mỗi nút có thể có nhiều con.
 public class GeneralTree<T> extends AbstractTree<T> {
 
+    // Nút gốc của cây thường.
     private GeneralTreeNode<T> root;
 
-    /** Tạo cây rỗng. */
+    // Tạo cây thường rỗng.
     public GeneralTree() {
+        // Khởi đầu với gốc trống.
         root = null;
     }
 
-    /**
-     * Tạo cây chỉ có gốc.
-     *
-     * @param rootLabel nhãn của gốc
-     */
+    // Dựng cây thường có một nút gốc.
     public GeneralTree(T rootLabel) {
+        // Dùng nhãn được truyền vào để tạo gốc.
         setRoot(rootLabel);
     }
 
-    /** @return gốc, hoặc {@code null} nếu cây rỗng */
+    // Lấy gốc cây thường.
     public GeneralTreeNode<T> getRoot() {
+        // Trả về nút gốc hiện tại.
         return root;
     }
 
-    /**
-     * Bỏ cây cũ, tạo cây mới chỉ có gốc.
-     *
-     * @param label nhãn của gốc
-     * @return nút gốc mới
-     */
+    // Thay cây hiện tại bằng một gốc mới.
     public GeneralTreeNode<T> setRoot(T label) {
+        // Tạo gốc từ nhãn và đặt số nút về 1.
         root = new GeneralTreeNode<T>(label);
         setSize(1);
         return root;
     }
 
-    /**
-     * Thêm một con mới vào cuối danh sách con của {@code parent}.
-     *
-     * @param parent nút cha (phải thuộc cây này)
-     * @param label  nhãn của con mới
-     * @return nút con vừa tạo
-     */
+    // Thêm con mới vào cuối danh sách con của cha.
     public GeneralTreeNode<T> addChild(GeneralTreeNode<T> parent, T label) {
+        // Tạo nút, nối vào cha rồi tăng số nút trong cây.
         GeneralTreeNode<T> child = new GeneralTreeNode<T>(label);
         parent.addChild(child);
         setSize(size() + 1);
         return child;
     }
 
-    /**
-     * Tìm nút đầu tiên (theo thứ tự trước) có nhãn bằng {@code label} (so sánh bằng {@code equals}).
-     *
-     * @param label nhãn cần tìm
-     * @return nút tìm được, hoặc {@code null}
-     */
+    // Tìm nút đầu tiên có nhãn cần tìm.
     public GeneralTreeNode<T> findByLabel(T label) {
+        // Bắt đầu tìm theo nhãn từ gốc.
         return findByLabel(root, label);
     }
 
-    /**
-     * Tìm nút theo id (dùng khi người dùng nhấp vào một nút trên hình).
-     *
-     * @param id id của nút
-     * @return nút tìm được, hoặc {@code null}
-     */
+    // Tìm nút có mã định danh cho trước.
     public GeneralTreeNode<T> findById(int id) {
+        // Bắt đầu tìm theo mã từ gốc.
         return findById(root, id);
     }
 
-    /** @return {@code true} nếu {@code node} là gốc */
+    // Kiểm tra nút được truyền vào có phải gốc cây.
     public boolean isRoot(GeneralTreeNode<T> node) {
+        // So sánh trực tiếp với liên kết gốc.
         return node == root;
     }
 
-    /**
-     * Độ sâu của nút: số nút trên đường đi từ gốc tới nó (gốc có độ sâu 1).
-     *
-     * @param node nút đang xét
-     * @return độ sâu
-     */
+    // Tính độ sâu của nút, quy ước gốc có độ sâu 1.
     public int getDepth(GeneralTreeNode<T> node) {
+        // Bắt đầu ở mức 1 và lấy cha đầu tiên.
         int depth = 1;
         GeneralTreeNode<T> p = node.getParent();
+        // Mỗi lần đi lên một cha, tăng độ sâu thêm 1.
         while (p != null) {
             depth++;
             p = p.getParent();
         }
+        // Trả về số mức đã đếm.
         return depth;
     }
 
-    /**
-     * Chiều cao của nút: lá có chiều cao 1; nút khác = 1 + chiều cao lớn nhất của các con.
-     *
-     * @param node nút đang xét
-     * @return chiều cao
-     */
+    // Tính chiều cao của cây con có gốc tại nút đã cho.
     public int getHeight(GeneralTreeNode<T> node) {
+        // Bắt đầu từ con đầu tiên với chiều cao con lớn nhất bằng 0.
         int maxChild = 0;
         GeneralTreeNode<T> c = node.getLeftmostChild();
+        // Duyệt các con từ trái sang phải, giữ chiều cao lớn nhất.
         while (c != null) {
             maxChild = Math.max(maxChild, getHeight(c));
             c = c.getRightSibling();
         }
+        // Cộng thêm một mức cho nút hiện tại.
         return maxChild + 1;
     }
 
+    // Tính chiều cao của toàn cây.
     @Override
     public int height() {
+        // Trả về 0 khi cây chưa có gốc.
         if (root == null) {
             return 0;
         }
+        // Tính chiều cao từ gốc nếu cây có nút.
         return getHeight(root);
     }
 
+    // Xoá toàn bộ cây thường.
     @Override
     public void clear() {
+        // Bỏ gốc và đặt lại số nút.
         root = null;
         setSize(0);
     }
 
+    // Thu thập bản chụp cho toàn bộ cây thường.
     @Override
     protected void collectNodes(Map<Integer, NodeSnapshot> nodes) {
+        // Chỉ bắt đầu duyệt nếu cây có gốc.
         if (root != null) {
             collectNodes(root, nodes);
         }
     }
 
+    // Lấy mã gốc cho bản chụp cây.
     @Override
     protected int getRootId() {
+        // Dùng NO_NODE khi cây rỗng.
         if (root == null) {
             return NodeSnapshot.NO_NODE;
         }
+        // Lấy mã nút đang làm gốc.
         return root.getId();
     }
 
+    // Xác định đây là cây thường khi tạo bản chụp.
     @Override
     protected boolean isBinary() {
+        // Báo rằng số con của mỗi nút có thể thay đổi.
         return false;
     }
 
-    // ----- Các phương thức phụ trợ (private) -----
 
-    /** Ghi ảnh chụp của {@code node} rồi đệ quy xuống các con (thứ tự trước). */
+    // Chụp nút hiện tại và các cây con bên dưới.
     private void collectNodes(GeneralTreeNode<T> node, Map<Integer, NodeSnapshot> nodes) {
+        // Gom mã của các con theo thứ tự từ trái sang phải.
         List<Integer> childIds = new ArrayList<Integer>();
         for (GeneralTreeNode<T> c : node.getChildren()) {
             childIds.add(c.getId());
         }
+        // Dùng NO_NODE cho gốc, lấy mã cha cho các nút còn lại.
         int parentId = NodeSnapshot.NO_NODE;
         if (node.getParent() != null) {
             parentId = node.getParent().getId();
         }
+        // Lưu nhãn và các liên kết của nút vào bảng bản chụp.
         nodes.put(node.getId(), new NodeSnapshot(node.getId(), String.valueOf(node.getLabel()),
                 parentId, childIds));
+        // Chụp tiếp từng cây con.
         for (GeneralTreeNode<T> c : node.getChildren()) {
             collectNodes(c, nodes);
         }
     }
 
+    // Tìm theo nhãn trong một cây con theo thứ tự trước.
     private GeneralTreeNode<T> findByLabel(GeneralTreeNode<T> node, T label) {
+        // Dừng tìm khi gặp vị trí trống.
         if (node == null) {
             return null;
         }
+        // Trả về nút ngay khi nhãn khớp.
         if (node.getLabel().equals(label)) {
             return node;
         }
+        // Duyệt các con từ trái sang phải để tìm nhãn.
         GeneralTreeNode<T> c = node.getLeftmostChild();
         while (c != null) {
             GeneralTreeNode<T> found = findByLabel(c, label);
+            // Dừng ở cây con đầu tiên có kết quả.
             if (found != null) {
                 return found;
             }
+            // Chuyển sang nút anh em bên phải để tìm tiếp.
             c = c.getRightSibling();
         }
+        // Trả về null sau khi đã xét hết con.
         return null;
     }
 
+    // Tìm theo mã trong một cây con theo thứ tự trước.
     private GeneralTreeNode<T> findById(GeneralTreeNode<T> node, int id) {
+        // Dừng tìm khi gặp vị trí trống.
         if (node == null) {
             return null;
         }
+        // Trả về nút ngay khi mã khớp.
         if (node.getId() == id) {
             return node;
         }
+        // Duyệt các con từ trái sang phải để tìm mã.
         GeneralTreeNode<T> c = node.getLeftmostChild();
         while (c != null) {
             GeneralTreeNode<T> found = findById(c, id);
+            // Dừng ở cây con đầu tiên có kết quả.
             if (found != null) {
                 return found;
             }
+            // Chuyển sang nút anh em bên phải để tìm tiếp.
             c = c.getRightSibling();
         }
+        // Trả về null sau khi đã xét hết con.
         return null;
     }
 

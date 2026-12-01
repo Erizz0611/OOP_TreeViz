@@ -1,14 +1,9 @@
 package treeviz.model;
 
-/**
- * Màu của nút cây đỏ‑đen.
- * <p>
- * Kỹ thuật OOP minh hoạ: kiểu liệt kê (enum).
- */
-// [Cú pháp nâng cao] enum – xem giải thích ở trace/StepType.java.
+// Liệt kê hai màu hợp lệ của nút cây đỏ-đen.
 public enum NodeColor {
-    /** Đỏ. */
+    // Màu đỏ của nút.
     RED,
-    /** Đen. */
+    // Màu đen của nút, cũng là màu của NIL.
     BLACK
 }

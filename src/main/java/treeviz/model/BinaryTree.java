@@ -7,211 +7,182 @@ import java.util.Map;
 import treeviz.exception.InvalidTreeStructureException;
 import treeviz.trace.NodeSnapshot;
 
-/**
- * Cây nhị phân tổng quát (không có thứ tự khoá): mỗi nút có tối đa con trái và con phải.
- * Dựng cây bằng {@link #createRoot(Object)}, {@link #addLeft} và {@link #addRight}
- * (bộ đọc chuỗi {@code TreeTextParser} dùng các phương thức này).
- * <p>
- * Nút mới luôn được tạo qua {@link #createNode(Object)} – <i>factory method</i>: lớp con
- * (ví dụ cây đỏ‑đen) ghi đè để tạo loại nút riêng mà không phải sửa code ở đây.
- * <p>
- * Kỹ thuật OOP minh hoạ: kế thừa, hợp thành (cây sở hữu các {@link BinaryNode}),
- * {@code protected}, ghi đè, mẫu Factory Method, lớp tổng quát.
- *
- * @param <T> kiểu nhãn/khoá
- */
+// Quản lý cây nhị phân, hỗ trợ dựng cây, tìm nút và chụp trạng thái.
 public class BinaryTree<T> extends AbstractTree<T> {
 
+    // Nút gốc hiện tại của cây.
     private BinaryNode<T> root;
 
-    /** Tạo cây nhị phân rỗng. */
+    // Tạo cây nhị phân rỗng.
     public BinaryTree() {
+        // Ban đầu cây chưa có gốc.
         root = null;
     }
 
-    /** @return gốc, hoặc {@code null} nếu cây rỗng */
+    // Lấy nút gốc của cây.
     public BinaryNode<T> getRoot() {
+        // Trả về gốc hiện tại, có thể là null.
         return root;
     }
 
-    /**
-     * Đổi gốc. {@code protected} vì chỉ lớp con (cây tìm kiếm, cây đỏ‑đen) cần đổi gốc
-     * khi chèn vào cây rỗng, xoá gốc hoặc xoay tại gốc.
-     *
-     * @param newRoot gốc mới, có thể {@code null}
-     */
+    // Thay gốc và bỏ liên kết tới cha của gốc mới.
     protected void setRoot(BinaryNode<T> newRoot) {
+        // Cập nhật nút đứng đầu cây.
         root = newRoot;
+        // Gốc mới có thật thì xoá liên kết cha cũ.
         if (newRoot != null) {
             newRoot.setParent(null);
         }
     }
 
-    /**
-     * Ô "rỗng" (không có nút). Ở cây nhị phân thường là {@code null}; cây đỏ‑đen dùng nút lính canh
-     * NIL nên ghi đè phương thức này. Mọi chỗ trong lớp này (chiều cao, ảnh chụp, tìm theo id) đều
-     * hỏi qua đây, nhờ đó lớp con dùng lại được mà không phải viết lại.
-     * {@code protected} vì chỉ cây và lớp con cần biết cách biểu diễn ô rỗng.
-     *
-     * @param node nút cần kiểm tra
-     * @return {@code true} nếu {@code node} là ô rỗng
-     */
+    // Kiểm tra vị trí đang xét có trống hay không.
     protected boolean isNil(BinaryNode<T> node) {
+        // Cây nhị phân thường dùng null cho vị trí trống.
         return node == null;
     }
 
-    /**
-     * Factory method: tạo một nút mới cho cây này.
-     *
-     * @param key nhãn/khoá của nút
-     * @return nút mới
-     */
+    // Tạo nút nhị phân mang khoá cho trước.
     protected BinaryNode<T> createNode(T key) {
+        // Khởi tạo nút mới để thêm vào cây.
         return new BinaryNode<T>(key);
     }
 
-    /**
-     * Bỏ cây cũ, tạo cây mới chỉ có gốc.
-     *
-     * @param label nhãn của gốc
-     * @return nút gốc
-     */
+    // Dựng lại cây chỉ với một nút gốc.
     public BinaryNode<T> createRoot(T label) {
+        // Tạo gốc mới và đặt số nút về 1.
         setRoot(createNode(label));
         setSize(1);
         return root;
     }
 
-    /**
-     * Thêm con trái cho {@code parent}.
-     *
-     * @param parent nút cha (thuộc cây này)
-     * @param label  nhãn của con mới
-     * @return nút con vừa tạo
-     * @throws InvalidTreeStructureException nếu {@code parent} đã có con trái
-     */
+    // Thêm một con trái vào vị trí còn trống.
     public BinaryNode<T> addLeft(BinaryNode<T> parent, T label) throws InvalidTreeStructureException {
+        // Báo lỗi nếu cha đã có con trái.
         if (parent.hasLeft()) {
             throw new InvalidTreeStructureException("Nút " + parent.getLabel() + " đã có con trái");
         }
+        // Gắn nút mới, tăng bộ đếm và trả về con trái.
         BinaryNode<T> child = createNode(label);
         parent.setLeft(child);
         setSize(size() + 1);
         return child;
     }
 
-    /**
-     * Thêm con phải cho {@code parent}.
-     *
-     * @param parent nút cha (thuộc cây này)
-     * @param label  nhãn của con mới
-     * @return nút con vừa tạo
-     * @throws InvalidTreeStructureException nếu {@code parent} đã có con phải
-     */
+    // Thêm một con phải vào vị trí còn trống.
     public BinaryNode<T> addRight(BinaryNode<T> parent, T label) throws InvalidTreeStructureException {
+        // Báo lỗi nếu cha đã có con phải.
         if (parent.hasRight()) {
             throw new InvalidTreeStructureException("Nút " + parent.getLabel() + " đã có con phải");
         }
+        // Gắn nút mới, tăng bộ đếm và trả về con phải.
         BinaryNode<T> child = createNode(label);
         parent.setRight(child);
         setSize(size() + 1);
         return child;
     }
 
-    /**
-     * Tìm nút theo id.
-     *
-     * @param id id của nút
-     * @return nút tìm được, hoặc {@code null}
-     */
+    // Tìm nút có mã cho trước trong toàn cây.
     public BinaryNode<T> findById(int id) {
+        // Bắt đầu tìm từ gốc.
         return findById(root, id);
     }
 
-    /**
-     * Chiều cao của cây con gốc {@code node}: ô rỗng → 0, lá → 1.
-     *
-     * @param node gốc cây con, có thể {@code null}
-     * @return chiều cao
-     */
+    // Tính chiều cao của cây con bắt đầu tại nút đã cho.
     public int getHeight(BinaryNode<T> node) {
+        // Cây con rỗng có chiều cao 0.
         if (isNil(node)) {
             return 0;
         }
+        // Tính cả nút hiện tại trên nhánh con cao hơn.
         return 1 + Math.max(getHeight(node.getLeft()), getHeight(node.getRight()));
     }
 
+    // Lấy chiều cao của toàn cây.
     @Override
     public int height() {
+        // Tính chiều cao từ nút gốc.
         return getHeight(root);
     }
 
+    // Xoá toàn bộ cây.
     @Override
     public void clear() {
+        // Bỏ gốc và đặt số nút về 0.
         root = null;
         setSize(0);
     }
 
+    // Thu thập bản chụp của các nút trong toàn cây.
     @Override
     protected void collectNodes(Map<Integer, NodeSnapshot> nodes) {
+        // Khởi đầu việc thu thập tại gốc.
         collectNodes(root, nodes);
     }
 
+    // Lấy mã gốc để ghi vào bản chụp.
     @Override
     protected int getRootId() {
+        // Chuyển cả gốc rỗng sang mã tương ứng.
         return idOf(root);
     }
 
+    // Cho biết cây dùng cấu trúc nhị phân.
     @Override
     protected boolean isBinary() {
+        // Đánh dấu bản chụp có hai vị trí con cho mỗi nút.
         return true;
     }
 
-    /**
-     * Tạo ảnh chụp của một nút. {@code protected} để cây đỏ‑đen ghi đè (thêm màu, nút NIL).
-     *
-     * @param node nút cần chụp (khác {@code null})
-     * @return ảnh chụp với {@code childIds = [id con trái, id con phải]}
-     */
+    // Chụp mã, nhãn và liên kết của một nút nhị phân.
     protected NodeSnapshot snapshotOf(BinaryNode<T> node) {
+        // Lưu mã hai con theo thứ tự trái rồi phải, kể cả vị trí trống.
         List<Integer> childIds = new ArrayList<Integer>();
         childIds.add(idOf(node.getLeft()));
         childIds.add(idOf(node.getRight()));
+        // Ghép thông tin nút, cha và hai con thành một bản chụp.
         return new NodeSnapshot(node.getId(), String.valueOf(node.getLabel()),
                 idOf(node.getParent()), childIds);
     }
 
-    // ----- Các phương thức phụ trợ (private) -----
 
-    /** Thứ tự trước: chụp nút rồi đệ quy sang trái, sang phải. */
+    // Thu thập các nút trong một cây con.
     private void collectNodes(BinaryNode<T> node, Map<Integer, NodeSnapshot> nodes) {
+        // Dừng đệ quy tại vị trí trống.
         if (isNil(node)) {
             return;
         }
+        // Lưu nút hiện tại rồi duyệt tiếp cây con trái và phải.
         nodes.put(node.getId(), snapshotOf(node));
         collectNodes(node.getLeft(), nodes);
         collectNodes(node.getRight(), nodes);
     }
 
+    // Tìm theo mã trong một cây con, ưu tiên nhánh trái.
     private BinaryNode<T> findById(BinaryNode<T> node, int id) {
+        // Hết nhánh thì trả về null.
         if (isNil(node)) {
             return null;
         }
+        // Trả ngay nút hiện tại khi mã khớp.
         if (node.getId() == id) {
             return node;
         }
+        // Tìm bên trái trước và giữ kết quả nếu đã thấy.
         BinaryNode<T> found = findById(node.getLeft(), id);
         if (found != null) {
             return found;
         }
+        // Chỉ tìm bên phải khi bên trái chưa có kết quả.
         return findById(node.getRight(), id);
     }
 
-    /** @return id của nút, hoặc {@link NodeSnapshot#NO_NODE} nếu là ô rỗng */
+    // Đổi một liên kết nút thành mã dùng trong bản chụp.
     private int idOf(BinaryNode<T> node) {
+        // Dùng NO_NODE để biểu diễn vị trí trống.
         if (isNil(node)) {
             return NodeSnapshot.NO_NODE;
         }
+        // Lấy mã thật khi nút tồn tại.
         return node.getId();
     }
 }
