@@ -111,11 +111,6 @@ public abstract class TreeTool {
      */
     public abstract String getExample(int n);
 
-    /** @return số nút đã chọn */
-    public int getNodeCount() {
-        return nodeCount;
-    }
-
     /**
      * Đặt số nút mà cây nhập vào phải có (kẹp vào khoảng {@link #MIN_NODES}..{@link #MAX_NODES}).
      *
@@ -144,9 +139,6 @@ public abstract class TreeTool {
      * @throws TreeException nếu sai cú pháp, trùng khoá hoặc số nút khác số đã chọn
      */
     protected abstract void buildTree(String text) throws TreeException;
-
-    /** @return {@code true} nếu đã dựng được cây (khi đó mới hiện các chức năng) */
-    public abstract boolean hasTree();
 
     /** Bỏ cây hiện tại (khi người dùng đổi loại cây). */
     public abstract void clearTree();
@@ -273,11 +265,6 @@ public abstract class TreeTool {
             throw new InvalidInputException("Bạn đã chọn " + nodeCount + " nút nhưng cây vừa nhập có "
                     + count + " nút");
         }
-    }
-
-    /** @return ba cách duyệt trước / giữa / sau */
-    protected List<TreeTraversal> getTraversals() {
-        return traversals;
     }
 
     /**

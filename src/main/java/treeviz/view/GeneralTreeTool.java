@@ -65,11 +65,6 @@ public class GeneralTreeTool extends TreeTool {
     }
 
     @Override
-    public boolean hasTree() {
-        return tree != null;
-    }
-
-    @Override
     public void clearTree() {
         tree = null;
     }
