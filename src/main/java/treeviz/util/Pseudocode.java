@@ -1,9 +1,6 @@
 package treeviz.util;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 // Lưu giả mã của các thao tác được mô phỏng. Mỗi mảng chứa từng dòng nguyên văn,
@@ -322,10 +319,4 @@ public final class Pseudocode {
         return key != null && TABLE.containsKey(key);
     }
 
-    // Trả về danh sách khóa theo thứ tự bảng chữ cái.
-    public static List<String> getKeys() {
-        List<String> keys = new ArrayList<String>(TABLE.keySet());
-        Collections.sort(keys);
-        return keys;
-    }
 }
