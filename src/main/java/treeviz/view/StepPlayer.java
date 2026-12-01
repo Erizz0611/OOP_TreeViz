@@ -69,10 +69,6 @@ public class StepPlayer {
         fireStepChanged();
     }
 
-    public AlgorithmTrace getTrace() {
-        return trace;
-    }
-
     public int getIndex() {
         return index;
     }
@@ -151,10 +147,6 @@ public class StepPlayer {
         } else {
             play();
         }
-    }
-
-    public double getSpeed() {
-        return speed;
     }
 
     /**

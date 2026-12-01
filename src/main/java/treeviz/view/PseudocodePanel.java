@@ -10,7 +10,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 import treeviz.trace.AlgorithmTrace;
-import treeviz.trace.Step;
 import treeviz.util.Pseudocode;
 
 /**

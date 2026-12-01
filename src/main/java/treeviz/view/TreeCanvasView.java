@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import javafx.animation.FillTransition;
 import javafx.event.EventHandler;
@@ -93,20 +92,6 @@ public class TreeCanvasView {
     /** Bật/tắt nhãn “Mức k” bên trái mỗi mức. */
     public void setShowLevels(boolean showLevels) {
         this.showLevels = showLevels;
-    }
-
-    /**
-     * Vẽ một ảnh chụp, các nút trong {@code highlight} tô “đang xét”.
-     *
-     * @param snapshot  ảnh chụp cần vẽ
-     * @param highlight id các nút đang xét
-     */
-    public void show(Snapshot snapshot, Set<Integer> highlight) {
-        Map<Integer, NodeState> states = new HashMap<Integer, NodeState>();
-        for (Integer id : highlight) {
-            states.put(id, NodeState.CURRENT);
-        }
-        draw(snapshot, states);
     }
 
     /**

@@ -58,11 +58,6 @@ public class LegendBar {
         root.getChildren().add(item("BLACK", "Đang xét", true));
     }
 
-    /** Ẩn chú thích (hiện không dùng tới, để dành). */
-    public void hide() {
-        root.getChildren().clear();
-    }
-
     private static HBox item(NodeState state, String text) {
         Circle dot = new Circle(DOT);
         TreeCanvasView.paint(dot, state, null);
