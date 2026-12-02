@@ -8,55 +8,57 @@ import javafx.geometry.Point2D;
 import treeviz.trace.NodeSnapshot;
 import treeviz.trace.TreeSnapshot;
 
-/**
- * Đặt nút cây nhị phân: hoành độ = thứ tự của nút trong duyệt giữa × khoảng cách ngang,
- * tung độ = (độ sâu − 1) × khoảng cách mức. Nhờ vậy con trái luôn nằm bên trái cha, con phải bên phải,
- * và với cây nhị phân tìm kiếm các khoá tăng dần từ trái sang phải.
- * <p>
- * Kỹ thuật OOP minh hoạ: thực thi giao diện ({@code implements TreeLayout}), ghi đè, đệ quy,
- * đóng gói trạng thái tạm (bộ đếm thứ tự) trong thuộc tính {@code private}.
- */
+// Tính toạ độ các nút cây nhị phân theo thứ tự duyệt giữa và độ sâu.
 public class BinaryTreeLayout implements TreeLayout {
 
+    // Khoảng cách ngang giữa hai cột liên tiếp.
     private final double gapX;
+    // Khoảng cách dọc giữa hai mức liên tiếp.
     private final double gapY;
-    /** Thứ tự duyệt giữa của nút kế tiếp; chỉ dùng trong một lần gọi {@link #layout}. */
+    // Chỉ số cột kế tiếp trong một lần bố cục duyệt giữa.
     private int nextColumn;
 
-    /** Dùng khoảng cách mặc định trong {@link Theme}. */
+    // Tạo bộ bố cục với khoảng cách mặc định.
     public BinaryTreeLayout() {
+        // Dùng khoảng cách ngang và dọc chuẩn trong Theme.
         this(Theme.NODE_GAP_X, Theme.LEVEL_GAP_Y);
     }
 
-    /**
-     * @param gapX khoảng cách ngang giữa hai nút liền nhau trong duyệt giữa
-     * @param gapY khoảng cách giữa hai mức
-     */
+    // Tạo bộ bố cục với khoảng cách ngang và dọc tuỳ chọn.
     public BinaryTreeLayout(double gapX, double gapY) {
+        // Lưu khoảng cách ngang và dọc.
         this.gapX = gapX;
         this.gapY = gapY;
     }
 
+    // Tính bản đồ toạ độ cho toàn bộ nút trong ảnh chụp cây.
     @Override
     public Map<Integer, Point2D> layout(TreeSnapshot snapshot) {
+        // result: bảng lưu toạ độ (x, y) theo mã từng nút; đặt lại bộ đếm cột về 0.
         Map<Integer, Point2D> result = new LinkedHashMap<Integer, Point2D>();
         nextColumn = 0;
+        // Đặt đệ quy từ nút gốc ở mức 0 rồi trả về kết quả.
         place(snapshot, snapshot.getRootId(), 0, result);
         return result;
     }
 
-    /** Duyệt giữa: đặt cây con trái, rồi nút, rồi cây con phải. */
+    // Đặt vị trí cây con theo duyệt giữa: trái, nút hiện tại, phải.
+    // s: ảnh chụp cây; id: mã nút đang đặt; level: độ sâu (mức) của nút; result: bảng kết quả.
     private void place(TreeSnapshot s, int id, int level, Map<Integer, Point2D> result) {
+        // node: thông tin nút ứng với mã id; bỏ qua nếu không tồn tại.
         NodeSnapshot node = s.getNode(id);
         if (node == null) {
             return;
         }
+        // children: danh sách mã nút con (vị trí 0 là con trái, 1 là con phải).
         List<Integer> children = node.getChildIds();
         if (children.size() > 0) {
             place(s, children.get(0), level + 1, result);
         }
+        // Gán toạ độ cho nút hiện tại rồi tăng chỉ số cột.
         result.put(id, new Point2D(nextColumn * gapX, level * gapY));
         nextColumn++;
+        // Đặt cây con phải sau nếu có.
         if (children.size() > 1) {
             place(s, children.get(1), level + 1, result);
         }

@@ -35,7 +35,7 @@ public abstract class AbstractTree<T> implements Tree<T> {
     // Chụp trạng thái cây để giao diện có thể vẽ lại.
     @Override
     public final TreeSnapshot snapshot() {
-        // Thu thập ảnh từng nút theo mã định danh.
+        // nodes: bảng ánh xạ mã định danh nút sang bản chụp trạng thái của nút đó.
         Map<Integer, NodeSnapshot> nodes = new LinkedHashMap<Integer, NodeSnapshot>();
         collectNodes(nodes);
         // Gói mã gốc, danh sách nút và kiểu cây vào một bản chụp.

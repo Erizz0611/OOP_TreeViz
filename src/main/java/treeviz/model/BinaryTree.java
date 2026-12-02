@@ -61,7 +61,7 @@ public class BinaryTree<T> extends AbstractTree<T> {
         if (parent.hasLeft()) {
             throw new InvalidTreeStructureException("Nút " + parent.getLabel() + " đã có con trái");
         }
-        // Gắn nút mới, tăng bộ đếm và trả về con trái.
+        // child: nút con trái mới tạo để gắn vào parent.
         BinaryNode<T> child = createNode(label);
         parent.setLeft(child);
         setSize(size() + 1);
@@ -74,7 +74,7 @@ public class BinaryTree<T> extends AbstractTree<T> {
         if (parent.hasRight()) {
             throw new InvalidTreeStructureException("Nút " + parent.getLabel() + " đã có con phải");
         }
-        // Gắn nút mới, tăng bộ đếm và trả về con phải.
+        // child: nút con phải mới tạo để gắn vào parent.
         BinaryNode<T> child = createNode(label);
         parent.setRight(child);
         setSize(size() + 1);
@@ -135,7 +135,7 @@ public class BinaryTree<T> extends AbstractTree<T> {
 
     // Chụp mã, nhãn và liên kết của một nút nhị phân.
     protected NodeSnapshot snapshotOf(BinaryNode<T> node) {
-        // Lưu mã hai con theo thứ tự trái rồi phải, kể cả vị trí trống.
+        // childIds: danh sách 2 phần tử lưu mã con trái rồi mã con phải (NO_NODE nếu trống).
         List<Integer> childIds = new ArrayList<Integer>();
         childIds.add(idOf(node.getLeft()));
         childIds.add(idOf(node.getRight()));
@@ -167,7 +167,7 @@ public class BinaryTree<T> extends AbstractTree<T> {
         if (node.getId() == id) {
             return node;
         }
-        // Tìm bên trái trước và giữ kết quả nếu đã thấy.
+        // found: kết quả tìm thấy ở cây con trái (khác null thì trả về ngay).
         BinaryNode<T> found = findById(node.getLeft(), id);
         if (found != null) {
             return found;

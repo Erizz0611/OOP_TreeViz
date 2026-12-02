@@ -2,22 +2,12 @@ package treeviz;
 
 import javafx.application.Application;
 
-/**
- * Điểm vào của chương trình: phương thức {@code main} chỉ gọi {@link Application#launch}.
- * <p>
- * Tách riêng lớp này (không kế thừa {@code Application}) để chạy được JavaFX
- * khi dự án không khai báo module ({@code module-info.java}).
- * <p>
- * Kỹ thuật OOP minh hoạ: lớp, phương thức tĩnh {@code main}.
- */
+// Điểm vào khởi chạy ứng dụng JavaFX khi không dùng module-info.
 public class Launcher {
 
-    /**
-     * Khởi động ứng dụng JavaFX.
-     *
-     * @param args tham số dòng lệnh (không dùng)
-     */
+    // Khởi động ứng dụng JavaFX bằng lớp TreeVizApp.
     public static void main(String[] args) {
+        // Gọi JavaFX khởi tạo và chạy ứng dụng.
         Application.launch(TreeVizApp.class, args);
     }
 }

@@ -40,7 +40,7 @@ public class GeneralTree<T> extends AbstractTree<T> {
 
     // Thêm con mới vào cuối danh sách con của cha.
     public GeneralTreeNode<T> addChild(GeneralTreeNode<T> parent, T label) {
-        // Tạo nút, nối vào cha rồi tăng số nút trong cây.
+        // child: nút con mới tạo để gắn vào cuối danh sách con của parent.
         GeneralTreeNode<T> child = new GeneralTreeNode<T>(label);
         parent.addChild(child);
         setSize(size() + 1);
@@ -67,7 +67,7 @@ public class GeneralTree<T> extends AbstractTree<T> {
 
     // Tính độ sâu của nút, quy ước gốc có độ sâu 1.
     public int getDepth(GeneralTreeNode<T> node) {
-        // Bắt đầu ở mức 1 và lấy cha đầu tiên.
+        // depth: bộ đếm độ sâu (gốc = 1); p: con trỏ đi ngược lên từng nút cha.
         int depth = 1;
         GeneralTreeNode<T> p = node.getParent();
         // Mỗi lần đi lên một cha, tăng độ sâu thêm 1.
@@ -81,7 +81,7 @@ public class GeneralTree<T> extends AbstractTree<T> {
 
     // Tính chiều cao của cây con có gốc tại nút đã cho.
     public int getHeight(GeneralTreeNode<T> node) {
-        // Bắt đầu từ con đầu tiên với chiều cao con lớn nhất bằng 0.
+        // maxChild: chiều cao lớn nhất trong các cây con; c: con trỏ duyệt từng con từ trái sang phải.
         int maxChild = 0;
         GeneralTreeNode<T> c = node.getLeftmostChild();
         // Duyệt các con từ trái sang phải, giữ chiều cao lớn nhất.
@@ -142,12 +142,12 @@ public class GeneralTree<T> extends AbstractTree<T> {
 
     // Chụp nút hiện tại và các cây con bên dưới.
     private void collectNodes(GeneralTreeNode<T> node, Map<Integer, NodeSnapshot> nodes) {
-        // Gom mã của các con theo thứ tự từ trái sang phải.
+        // childIds: danh sách mã các con của node; c: từng nút con đang xét.
         List<Integer> childIds = new ArrayList<Integer>();
         for (GeneralTreeNode<T> c : node.getChildren()) {
             childIds.add(c.getId());
         }
-        // Dùng NO_NODE cho gốc, lấy mã cha cho các nút còn lại.
+        // parentId: mã nút cha (hoặc NO_NODE nếu node là gốc).
         int parentId = NodeSnapshot.NO_NODE;
         if (node.getParent() != null) {
             parentId = node.getParent().getId();
@@ -171,7 +171,7 @@ public class GeneralTree<T> extends AbstractTree<T> {
         if (node.getLabel().equals(label)) {
             return node;
         }
-        // Duyệt các con từ trái sang phải để tìm nhãn.
+        // c: con trỏ duyệt từng con từ trái sang phải; found: nút tìm thấy trong cây con của c.
         GeneralTreeNode<T> c = node.getLeftmostChild();
         while (c != null) {
             GeneralTreeNode<T> found = findByLabel(c, label);
@@ -196,7 +196,7 @@ public class GeneralTree<T> extends AbstractTree<T> {
         if (node.getId() == id) {
             return node;
         }
-        // Duyệt các con từ trái sang phải để tìm mã.
+        // c: con trỏ duyệt từng con từ trái sang phải; found: nút tìm thấy trong cây con của c.
         GeneralTreeNode<T> c = node.getLeftmostChild();
         while (c != null) {
             GeneralTreeNode<T> found = findById(c, id);

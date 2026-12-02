@@ -21,25 +21,29 @@ import treeviz.trace.TreeSnapshot;
 import treeviz.util.TreeExamples;
 import treeviz.util.TreeTextParser;
 
-/**
- * Bộ công cụ cho <b>cây nhị phân</b>: nhập theo mức (từ trên xuống, trái qua phải, {@code #} là chỗ trống) hoặc
- * dạng ngoặc; rồi duyệt trước / giữa / sau, tính chiều cao, độ sâu và phân loại (đầy đủ, hoàn chỉnh, cân đối).
- * <p>
- * Kỹ thuật OOP minh hoạ: kế thừa, ghi đè, chồng phương thức ({@code runTraversal(int, BinaryTree<?>)}),
- * đệ quy trên cấu trúc liên kết, đối tượng kết quả bất biến ({@link ClassificationResult}).
- */
+// Công cụ trực quan hoá các thao tác trên cây nhị phân.
 public class BinaryTreeTool extends TreeTool {
 
+    // Cây nhị phân đang làm việc.
     private BinaryTree<String> tree;
+    // Nút chạy duyệt thứ tự trước.
     private Button preorderButton;
+    // Nút chạy duyệt thứ tự giữa.
     private Button inorderButton;
+    // Nút chạy duyệt thứ tự sau.
     private Button postorderButton;
+    // Ô nhập nhãn nút cần đo chiều cao hoặc độ sâu.
     private TextField nodeField;
+    // Nút tính chiều cao của nút.
     private Button heightButton;
+    // Nút tính độ sâu của nút.
     private Button depthButton;
+    // Nút phân loại cây đầy đủ, hoàn chỉnh, cân đối.
     private Button classifyButton;
 
+    // Tạo công cụ cây nhị phân với tiêu đề, mô tả và hướng dẫn nhập.
     public BinaryTreeTool(StepPlayer player, TreeCanvasView canvas) {
+        // Gọi constructor lớp cha với thông tin hiển thị của cây nhị phân.
         super("Cây nhị phân",
                 "Mỗi nút có tối đa 2 con: con trái và con phải.",
                 "Theo mức: liệt kê nút từ trên xuống, trái qua phải, # là chỗ trống, ví dụ A B C D # E F. "
@@ -47,14 +51,17 @@ public class BinaryTreeTool extends TreeTool {
                 player, canvas);
     }
 
-    /** @return cây nhị phân theo mức có đúng {@code n} nút */
+    // Trả về chuỗi ví dụ cây nhị phân có n nút.
     @Override
     public String getExample(int n) {
+        // Sinh dữ liệu mẫu theo mức từ TreeExamples.
         return TreeExamples.binaryTree(n);
     }
 
+    // Dựng thanh công cụ gồm các nút duyệt, đo đạc và phân loại.
     @Override
     protected Node buildToolbar() {
+        // Khởi tạo các nút thao tác và ô nhập nhãn nút.
         preorderButton = button("Duyệt trước", true);
         inorderButton = button("Duyệt giữa", false);
         postorderButton = button("Duyệt sau", false);
@@ -62,28 +69,37 @@ public class BinaryTreeTool extends TreeTool {
         heightButton = button("Chiều cao", false);
         depthButton = button("Độ sâu", false);
         classifyButton = button("Phân loại", false);
+        // Xếp tất cả điều khiển thành một hàng.
         return row(preorderButton, inorderButton, postorderButton, nodeField, heightButton, depthButton,
                 classifyButton);
     }
 
+    // Phân tích chuỗi đầu vào để dựng cây nhị phân và hiển thị tĩnh.
     @Override
     protected void buildTree(String text) throws TreeException {
-        // Có dấu ngoặc → dạng ngoặc; không có → theo mức.
+        // t: cây nhị phân mới đọc từ chuỗi (có dấu ngoặc thì đọc dạng ngoặc, ngược lại đọc theo mức).
         BinaryTree<String> t = text.indexOf('(') >= 0
                 ? TreeTextParser.parseBinaryTree(text) : TreeTextParser.parseLevelOrder(text);
+        // Kiểm tra giới hạn số nút rồi lưu cây mới.
         checkNodeCount(t.size());
         tree = t;
+        // Hiển thị ảnh chụp tĩnh kèm thông tin tổng quan.
         showStatic(tree.snapshot(), "Đã dựng cây nhị phân " + tree.size() + " nút, chiều cao " + tree.height()
                 + ". Chọn một chức năng ở trên.", null);
     }
 
+    // Xoá tham chiếu cây hiện tại.
     @Override
     public void clearTree() {
+        // Đặt cây về null khi xoá dữ liệu.
         tree = null;
     }
 
+    // Xử lý sự kiện nhấn nút hoặc Enter trên thanh công cụ.
+    // source: nút bấm hoặc ô nhập vừa phát sinh sự kiện.
     @Override
     protected void perform(Object source) throws TreeException {
+        // Nhánh duyệt trước, giữa, sau.
         if (source == preorderButton) {
             runTraversal(0, tree);
         } else if (source == inorderButton) {
@@ -91,61 +107,77 @@ public class BinaryTreeTool extends TreeTool {
         } else if (source == postorderButton) {
             runTraversal(2, tree);
         } else if (source == heightButton || source == nodeField) {
+            // node: nút cần đo chiều cao; r: bộ ghi từng bước thuật toán.
             BinaryNode<String> node = requireNode();
             ListStepRecorder r = new ListStepRecorder();
             TreeMetrics.height(tree, node, r);
             play(r, "Chiều cao của " + node.getLabel(), null);
         } else if (source == depthButton) {
+            // node: nút cần đo độ sâu từ gốc; r: bộ ghi từng bước thuật toán.
             BinaryNode<String> node = requireNode();
             ListStepRecorder r = new ListStepRecorder();
             TreeMetrics.depth(tree, node.getLabel(), r);
             play(r, "Độ sâu của " + node.getLabel(), null);
         } else if (source == classifyButton) {
+            // Nhánh chạy bộ phân loại cây nhị phân.
             classify();
         }
     }
 
+    // Bật hiển thị thước mức khi công cụ được kích hoạt.
     @Override
     public void onActivated() {
+        // Thực hiện kích hoạt mặc định rồi bật hiển thị các mức.
         super.onActivated();
         getCanvas().setShowLevels(true);
     }
 
+    // Điền nhãn nút vừa nhấp trên hình vẽ vào ô nhập.
     @Override
     public void onNodeClicked(int nodeId) {
+        // node: nút trong cây ứng với mã nodeId vừa nhấp (null nếu chưa có cây).
         BinaryNode<String> node = tree == null ? null : tree.findById(nodeId);
+        // Cập nhật ô nhập khi tìm thấy nút và ô nhập đã tạo.
         if (node != null && nodeField != null) {
             nodeField.setText(node.getLabel());
         }
     }
 
-    /** Ba bước kiểm tra (đầy đủ, hoàn chỉnh, cân đối) + một bước kết luận. */
+    // Chạy kiểm tra đầy đủ, hoàn chỉnh, cân đối và phát kết quả.
     private void classify() {
+        // snap: ảnh chụp cây dùng chung cho các bước; r: bộ ghi bước; output: danh sách kết luận ngắn.
         TreeSnapshot snap = tree.snapshot();
         ListStepRecorder r = new ListStepRecorder();
         List<String> output = new ArrayList<String>();
+        // Ghi từng bước kiểm tra cho ba tính chất.
         addCheck(r, snap, output, "Đầy đủ", BinaryTreeClassifier.checkFull(tree));
         addCheck(r, snap, output, "Hoàn chỉnh", BinaryTreeClassifier.checkComplete(tree));
         addCheck(r, snap, output, "Cân đối", BinaryTreeClassifier.checkBalanced(tree));
-        // [Cú pháp nâng cao] String.join: nối các kết luận bằng "; " (tương đương vòng for + StringBuilder).
+        // Ghi bước kết luận tổng hợp rồi phát toàn bộ dãy bước.
         r.record(new Step(StepType.INFO, "Kết luận: " + String.join("; ", output)
                 + ". Nhớ rằng: đầy đủ ⇒ hoàn chỉnh ⇒ cân đối.", Step.NO_LINE, new ArrayList<Integer>(), snap, output));
         play(r, "Phân loại cây nhị phân", null);
     }
 
+    // Ghi một bước kiểm tra tính chất kèm danh sách nút vi phạm.
     private static void addCheck(ListStepRecorder r, TreeSnapshot snap, List<String> output, String name,
                                  ClassificationResult result) {
+        // verdict: chuỗi kết luận ngắn dạng "<tên tính chất>: có/không".
         String verdict = name + (result.isSatisfied() ? ": có" : ": không");
         output.add(verdict);
+        // Ghi bước với giải thích chi tiết và các nút vi phạm.
         r.record(new Step(StepType.CASE, verdict + ". " + result.getExplanation(), Step.NO_LINE,
                 result.getViolatingIds(), snap, output));
     }
 
+    // Lấy nút theo nhãn trong ô nhập hoặc ném ngoại lệ nếu thiếu.
     private BinaryNode<String> requireNode() throws TreeException {
+        // label: nhãn nút người dùng nhập sau khi bỏ khoảng trắng hai đầu.
         String label = nodeField.getText().trim();
         if (label.isEmpty()) {
             throw new InvalidInputException("Hãy nhấp chọn một nút hoặc gõ nhãn của nút");
         }
+        // node: nút tìm được trong cây theo label, báo lỗi nếu không tồn tại.
         BinaryNode<String> node = find(tree.getRoot(), label);
         if (node == null) {
             throw new KeyNotFoundException("Cây không có nút mang nhãn " + label);
@@ -153,14 +185,18 @@ public class BinaryTreeTool extends TreeTool {
         return node;
     }
 
-    /** Tìm nút theo nhãn bằng đệ quy (trước, rồi cây con trái, rồi cây con phải). */
+    // Tìm nút có nhãn khớp bằng đệ quy duyệt trước.
+    // p: nút hiện tại đang xét trong nhánh đệ quy; label: nhãn cần tìm.
     private static BinaryNode<String> find(BinaryNode<String> p, String label) {
+        // Trả về null khi đi hết nhánh.
         if (p == null) {
             return null;
         }
+        // Trả về ngay nếu nhãn nút hiện tại khớp.
         if (p.getLabel().equals(label)) {
             return p;
         }
+        // left: kết quả tìm trong cây con trái; không thấy mới tìm sang cây con phải.
         BinaryNode<String> left = find(p.getLeft(), label);
         return left != null ? left : find(p.getRight(), label);
     }

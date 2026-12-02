@@ -1,25 +1,19 @@
 package treeviz.trace;
 
-/**
- * Bộ ghi bước "không làm gì": dùng khi chỉ cần kết quả thuật toán, không cần mô phỏng
- * (ví dụ bản không ghi bước của insert, delete…). Nhờ có nó, thuật toán không phải kiểm tra {@code recorder != null}.
- * <p>
- * Chỉ cần một đối tượng duy nhất nên constructor là {@code private} và có hằng {@link #INSTANCE}.
- * <p>
- * Kỹ thuật OOP minh hoạ: thực thi giao diện, thành viên lớp ({@code static final}),
- * constructor {@code private}, mẫu Null Object.
- */
+// Bộ ghi bước rỗng dùng khi chạy thuật toán mà không cần lưu lịch sử.
 public final class NoOpStepRecorder implements StepRecorder {
 
-    /** Đối tượng dùng chung duy nhất. */
+    // Thực thể dùng chung duy nhất tránh tạo lại nhiều lần.
     public static final NoOpStepRecorder INSTANCE = new NoOpStepRecorder();
 
+    // Ngăn bên ngoài khởi tạo trực tiếp để buộc dùng INSTANCE.
     private NoOpStepRecorder() {
-        // private: bên ngoài không tạo thêm được, chỉ dùng INSTANCE.
+        // Không cần khởi tạo trạng thái nào.
     }
 
+    // Bỏ qua bước mô phỏng nhận vào mà không lưu lại.
     @Override
     public void record(Step step) {
-        // Cố ý để trống: bỏ qua mọi bước.
+        // Cố ý để trống để bỏ qua mọi bước.
     }
 }

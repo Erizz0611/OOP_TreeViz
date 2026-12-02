@@ -95,7 +95,7 @@ public class RBNode<K> extends BinaryNode<K> {
     // Gắn con trái và bảo toàn liên kết cha của NIL.
     @Override
     void setLeft(BinaryNode<K> child) {
-        // Lưu cha cũ của NIL để khôi phục sau khi nối con trái.
+        // keepParent: lưu tạm cha cũ của nút NIL dùng chung để khôi phục sau khi gắn con trái.
         BinaryNode<K> keepParent = parentIfNil(child);
         super.setLeft(child);
         restoreParentIfNil(child, keepParent);
@@ -104,7 +104,7 @@ public class RBNode<K> extends BinaryNode<K> {
     // Gắn con phải và bảo toàn liên kết cha của NIL.
     @Override
     void setRight(BinaryNode<K> child) {
-        // Lưu cha cũ của NIL để khôi phục sau khi nối con phải.
+        // keepParent: lưu tạm cha cũ của nút NIL dùng chung để khôi phục sau khi gắn con phải.
         BinaryNode<K> keepParent = parentIfNil(child);
         super.setRight(child);
         restoreParentIfNil(child, keepParent);
@@ -134,7 +134,7 @@ public class RBNode<K> extends BinaryNode<K> {
         if (node == null) {
             return true;
         }
-        // Với nút đỏ-đen, đọc cờ NIL của chính nó.
+        // rbNode: biến ép kiểu từ node sang RBNode để đọc cờ NIL.
         if (node instanceof RBNode) {
             RBNode<?> rbNode = (RBNode<?>) node;
             return rbNode.isNil();

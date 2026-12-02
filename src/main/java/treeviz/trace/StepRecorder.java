@@ -1,19 +1,8 @@
 package treeviz.trace;
 
-/**
- * Nơi thuật toán gửi từng bước mô phỏng tới.
- * <p>
- * Thuật toán chỉ biết "có ai đó nhận bước", không cần biết bước được lưu lại
- * ({@link ListStepRecorder}) hay bị bỏ qua ({@link NoOpStepRecorder}).
- * <p>
- * Kỹ thuật OOP minh hoạ: giao diện (interface), trừu tượng hoá, đa hình.
- */
+// Giao diện tiếp nhận từng bước mô phỏng do thuật toán phát ra.
 public interface StepRecorder {
 
-    /**
-     * Ghi nhận một bước.
-     *
-     * @param step bước vừa xảy ra
-     */
+    // Ghi nhận một bước vừa xảy ra trong quá trình chạy thuật toán.
     void record(Step step);
 }

@@ -1,46 +1,37 @@
 package treeviz.trace;
 
-/**
- * Loại của một bước mô phỏng: cho giao diện biết bước này là so sánh, đi sang trái,
- * thăm nút, xoay cây… để chọn cách hiển thị phù hợp.
- * <p>
- * Kỹ thuật OOP minh hoạ: kiểu liệt kê (enum).
- */
-// [Cú pháp nâng cao] enum: kiểu có tập giá trị cố định, mỗi giá trị là một đối tượng hằng.
-// Cách viết tương đương theo kiểu đã học: một lớp có các hằng
-//   public static final int VISIT = 0; public static final int COMPARE = 1; ...
-// nhưng enum an toàn hơn vì trình biên dịch không cho truyền một số nguyên bất kỳ.
+// Liệt kê các loại hành động của bước mô phỏng để giao diện hiển thị phù hợp.
 public enum StepType {
-    /** Thăm một nút (ví dụ khi duyệt cây). */
+    // Thăm một nút trong quá trình duyệt cây.
     VISIT,
-    /** So sánh khoá cần tìm với khoá của nút. */
+    // So sánh khoá cần tìm với khoá tại nút hiện tại.
     COMPARE,
-    /** Đi xuống con trái. */
+    // Di chuyển xuống nút con trái.
     MOVE_LEFT,
-    /** Đi xuống con phải. */
+    // Di chuyển xuống nút con phải.
     MOVE_RIGHT,
-    /** Đi lên nút cha. */
+    // Di chuyển ngược lên nút cha.
     MOVE_UP,
-    /** Tìm thấy. */
+    // Tìm thấy nút thoả mãn yêu cầu.
     FOUND,
-    /** Không tìm thấy. */
+    // Không tìm thấy khoá hoặc nút cần tìm.
     NOT_FOUND,
-    /** Chèn nút mới. */
+    // Chèn một nút mới vào cây.
     INSERT,
-    /** Xoá nút. */
+    // Xoá một nút khỏi cây.
     DELETE,
-    /** Thay khoá của nút (ví dụ bằng khoá của kế cận sau). */
+    // Thay thế khoá của nút bằng khoá khác.
     REPLACE,
-    /** Xoay trái. */
+    // Thực hiện phép xoay trái để cân bằng cây.
     ROTATE_LEFT,
-    /** Xoay phải. */
+    // Thực hiện phép xoay phải để cân bằng cây.
     ROTATE_RIGHT,
-    /** Đổi màu nút. */
+    // Đổi màu nút trong cây đỏ-đen.
     RECOLOR,
-    /** Xác định trường hợp của thuật toán (ví dụ LL, LR, Tình huống 4). */
+    // Xác định nhánh trường hợp đặc biệt của thuật toán.
     CASE,
-    /** Đưa một nút ra dãy kết quả. */
+    // Đưa giá trị nút vào dãy kết quả đầu ra.
     OUTPUT,
-    /** Thông tin chung. */
+    // Thông báo thông tin chung của thuật toán.
     INFO
 }

@@ -130,7 +130,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     // Chụp trạng thái nút kèm màu đỏ hoặc đen.
     @Override
     protected NodeSnapshot snapshotOf(BinaryNode<K> node) {
-        // Lấy ảnh nút nhị phân rồi bổ sung màu hiện tại.
+        // plain: bản chụp nút nhị phân cơ bản chưa có thông tin màu.
         NodeSnapshot plain = super.snapshotOf(node);
         return new NodeSnapshot(plain.getId(), plain.getLabel(), getColor(node).name(),
                 plain.getParentId(), plain.getChildIds(), false);
@@ -174,10 +174,10 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
 
-    // Chèn khoá và khôi phục các tính chất của cây đỏ-đen.
+    // Chèn khoá và khôi phục các tính chất của cây đỏ-đen (r: bộ ghi bước).
     @Override
     public BinaryNode<K> insert(K key, StepRecorder r) throws DuplicateKeyException {
-        // Chèn nút đỏ như BST và ghi lại vị trí mới.
+        // k: nút đỏ mới vừa được chèn vào cây theo quy tắc BST.
         RBNode<K> k = rb(super.insert(key, atLine(r, I_BST)));
         record(r, StepType.INFO, "Nút mới " + key + " màu đỏ → kiểm tra cha của nó", I_BST, k);
         // Sửa vi phạm màu rồi đánh dấu nút đã chèn.
@@ -187,10 +187,12 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Sửa vi phạm hai nút đỏ liền nhau sau khi chèn.
+    // k: nút đỏ đang xét vi phạm; r: bộ ghi bước.
     private void insertFixup(RBNode<K> k, StepRecorder r) {
         // Tiếp tục sửa khi cha của nút hiện tại còn đỏ.
         while (getColor(k.getParent()) == NodeColor.RED) {
-            // Xác định cha, ông và nút chú nằm phía đối diện cha.
+            // p, g, u: lần lượt là nút cha, nút ông và nút chú của k.
+            // parentIsRight: true nếu cha p nằm bên phải ông g.
             RBNode<K> p = rb(k.getParent());
             RBNode<K> g = rb(p.getParent());
             boolean parentIsRight = p == g.getRight();
@@ -212,7 +214,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
                 k = fixBlackUncle(k, parentIsRight, r);
             }
         }
-        // Lấy gốc hiện tại để ghi lý do dừng.
+        // root: nút gốc hiện tại của cây, dùng để kiểm tra điều kiện dừng và tô đen.
         RBNode<K> root = rb(getRoot());
         // Nút đang xét đã tới gốc.
         if (k == root) {
@@ -229,6 +231,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Đổi màu cha, chú và ông khi cả cha lẫn chú đều đỏ.
+    // p, g, u: lần lượt là cha, ông và chú của nút đang xét; r: bộ ghi bước.
     private RBNode<K> fixRedUncle(RBNode<K> p, RBNode<K> g, RBNode<K> u, StepRecorder r) {
         // Ghi trường hợp chú đỏ trước khi đổi màu.
         record(r, StepType.CASE, "Chú đỏ – đổi màu: P = " + p.getLabel() + " và U = " + u.getLabel()
@@ -244,14 +247,16 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Sửa trường hợp chú đen theo dạng LL, LR, RR hoặc RL.
+    // k: nút đỏ đang xét; parentIsRight: cha p là con phải của ông g; r: bộ ghi bước.
     private RBNode<K> fixBlackUncle(RBNode<K> k, boolean parentIsRight, StepRecorder r) {
-        // Xác định hướng thẳng hàng và hướng gấp khúc từ vị trí cha.
+        // p: nút cha của k; outerName: tên dạng thẳng hàng (RR/LL); outerSide, innerSide: hướng ngoài/trong để ghi mô tả.
         RBNode<K> p = rb(k.getParent());
         String outerName = parentIsRight ? "RR" : "LL";
         String outerSide = parentIsRight ? "phải" : "trái";
         String innerSide = parentIsRight ? "trái" : "phải";
         // LR hoặc RL: xoay tại cha để chuyển thành LL hoặc RR.
         if (k == child(p, parentIsRight)) {
+            // innerName: tên dạng gấp khúc (RL/LR).
             String innerName = parentIsRight ? "RL" : "LR";
             record(r, StepType.CASE, innerName + ": chú đen, x = " + k.getLabel() + " là con " + innerSide
                     + " của P → x = P, xoay " + outerSide + " tại P để đưa về " + outerName, I_INNER, k, p);
@@ -260,7 +265,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
             rotate(k, !parentIsRight, r, I_INNER_ROTATE);
             p = rb(k.getParent());
         }
-        // LL hoặc RR: xác định ông và ghi trường hợp thẳng hàng.
+        // g: nút ông (cha của p) để đổi màu và xoay trong dạng thẳng hàng LL hoặc RR.
         RBNode<K> g = rb(p.getParent());
         record(r, StepType.CASE, outerName + ": chú đen, x = " + k.getLabel() + " là con " + outerSide
                 + " của P → P = " + p.getLabel() + " thành đen, G = " + g.getLabel() + " thành đỏ, xoay "
@@ -274,17 +279,18 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
 
-    // Xoá khoá và sửa màu để duy trì các tính chất đỏ-đen.
+    // Xoá khoá và sửa màu để duy trì các tính chất đỏ-đen (r: bộ ghi bước).
     @Override
     public void delete(K key, StepRecorder r) throws KeyNotFoundException {
-        // Tìm nút cần xoá và gắn các bước tìm với dòng giả mã BST.
+        // bstSteps: bộ ghi trung gian gán các bước tìm/xoá BST vào dòng giả mã D_BST.
+        // z: nút tìm thấy mang khoá cần xoá.
         StepRecorder bstSteps = atLine(r, D_BST);
         BinaryNode<K> z = search(key, bstSteps);
         // Báo lỗi nếu khoá không có trong cây.
         if (z == null) {
             throw new KeyNotFoundException("Cây không có khoá " + key);
         }
-        // Ban đầu chọn chính nút tìm thấy làm nút cần gỡ.
+        // y: nút thực sự bị gỡ khỏi cây (ban đầu là z; nếu z có 2 con thì đổi thành nút kế cận sau).
         RBNode<K> y = rb(z);
         // Với hai con, sao chép khoá kế cận sau rồi gỡ nút kế cận.
         if (y.hasLeft() && y.hasRight()) {
@@ -293,7 +299,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
                     + " nút này; nút thực sự bị xoá là nút " + y.getLabel() + " cũ", D_BST, z, y);
             z.setLabel(y.getLabel());
         }
-        // Nhớ màu nút bị gỡ và lấy con thay thế, có thể là NIL.
+        // c: màu gốc của nút y trước khi gỡ; x: nút con thế chỗ cho y (có thể là NIL).
         NodeColor c = y.getColor();
         RBNode<K> x = rb(y.hasLeft() ? y.getLeft() : y.getRight());
         removeNode(y, x, r);
@@ -318,6 +324,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Gỡ nút có tối đa một con và cập nhật số nút.
+    // y: nút bị gỡ; x: nút con thế chỗ y (hoặc NIL); r: bộ ghi bước.
     private void removeNode(RBNode<K> y, RBNode<K> x, StepRecorder r) {
         // BST-TH1: vị trí của lá được thay bằng NIL.
         if (y.isLeaf()) {
@@ -327,16 +334,16 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
             record(r, StepType.CASE, "BST‑TH2: " + y + " có một con " + x + " → gắn con vào cha của "
                     + y.getLabel(), D_BST, y, x);
         }
-        // Thay nút, giảm bộ đếm và ghi trạng thái mới.
+        // p: nút cha cũ của y, giữ lại để tô sáng sau khi gỡ.
         BinaryNode<K> p = y.getParent();
         transplant(y, x);
         setSize(size() - 1);
         record(r, StepType.DELETE, "Đã gỡ nút " + y + " khỏi cây", D_BST, p, x);
     }
 
-    // Đặt nút thay thế vào đúng vị trí của nút bị gỡ.
+    // Đặt nút thay thế v vào đúng vị trí của nút bị gỡ u.
     private void transplant(BinaryNode<K> u, BinaryNode<K> v) {
-        // Lấy cha để xác định liên kết cần thay.
+        // p: nút cha của u để cập nhật lại liên kết con.
         BinaryNode<K> p = u.getParent();
         // Nếu gỡ gốc thì dùng nút thay thế làm gốc.
         if (isNil(p)) {
@@ -353,6 +360,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Khôi phục số nút đen trên các đường đi sau khi xoá.
+    // x: nút đen kép đang xử lý (cũng là nút thế chỗ); r: bộ ghi bước.
     private void deleteFixup(RBNode<K> x, StepRecorder r) {
         // Sửa đen kép khi nút còn đen và chưa lên tới gốc.
         while (!isNil(x.getParent()) && x.isBlack()) {
@@ -369,8 +377,10 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // Chọn trường hợp NDK-TH1 đến NDK-TH4 theo màu anh em và hai con.
+    // x: nút đen kép đang xét; r: bộ ghi bước.
     private RBNode<K> fixDoubleBlack(RBNode<K> x, StepRecorder r) {
-        // Tìm cha, phía của nút đen kép và nút anh em đối diện.
+        // p: nút cha của x; xIsLeft: true nếu x là con trái của p.
+        // s: nút anh em của x; sym: hậu tố " (đối xứng)" khi x là con phải.
         RBNode<K> p = rb(x.getParent());
         boolean xIsLeft = x == p.getLeft();
         RBNode<K> s = rb(child(p, !xIsLeft));
@@ -396,6 +406,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // NDK-TH1: đổi màu anh em đỏ và xoay tại cha.
+    // p: cha; s: anh em màu đỏ; xIsLeft: vị trí trái/phải của x; sym: nhãn đối xứng; r: bộ ghi bước.
     private RBNode<K> deleteCase1(RBNode<K> p, RBNode<K> s, boolean xIsLeft, String sym, StepRecorder r) {
         // Ghi trạng thái cha và anh em trước khi đổi màu.
         record(r, StepType.CASE, "NDK‑TH1" + sym + ": S = " + s.getLabel() + " đỏ → S thành đen, cha "
@@ -404,7 +415,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
         s.setColor(NodeColor.BLACK);
         p.setColor(NodeColor.RED);
         record(r, StepType.RECOLOR, "Đã đổi màu S và cha", D_C1_COLOR, p, s);
-        // Xoay tại cha rồi lấy anh em mới để xét tiếp.
+        // Xoay tại cha; newS: nút anh em mới (màu đen) của x sau khi xoay.
         rotate(p, xIsLeft, r, D_C1_ROTATE);
         RBNode<K> newS = rb(child(p, !xIsLeft));
         record(r, StepType.VISIT, "S mới = " + nameOf(newS) + " (đen) → xét tiếp TH2/TH3/TH4", D_C1_NEW_S, newS);
@@ -412,8 +423,9 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // NDK-TH2: tô đỏ anh em có hai con đen và xét tiếp ở cha.
+    // p: cha; s: anh em đen có hai con đều đen; sym: nhãn đối xứng; r: bộ ghi bước.
     private RBNode<K> deleteCase2(RBNode<K> p, RBNode<K> s, String sym, StepRecorder r) {
-        // Chọn lời giải thích theo màu của cha trước khi chuyển lên.
+        // next: câu giải thích bước tiếp theo tuỳ theo cha p đang đỏ hay đen.
         String next = p.isRed() ? "cha " + p.getLabel() + " đỏ → sẽ tô cha thành đen, xong"
                 : "cha " + p.getLabel() + " đen → cha thành nút đen kép, xử lý tiếp";
         record(r, StepType.CASE, "NDK‑TH2" + sym + ": S = " + s.getLabel() + " đen, 2 con của S đều đen → S"
@@ -426,8 +438,9 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // NDK-TH3: con gần đỏ, con xa đen, xoay để chuyển sang NDK-TH4.
+    // p: cha; s: anh em đen; xIsLeft: vị trí trái/phải của x; sym: nhãn đối xứng; r: bộ ghi bước.
     private RBNode<K> deleteCase3(RBNode<K> p, RBNode<K> s, boolean xIsLeft, String sym, StepRecorder r) {
-        // Lấy con gần phía nút đen kép và ghi trạng thái ban đầu.
+        // near: con của s nằm gần phía nút đen kép x (đang màu đỏ).
         RBNode<K> near = rb(child(s, xIsLeft));
         record(r, StepType.CASE, "NDK‑TH3" + sym + ": S = " + s.getLabel() + " đen, con " + side(xIsLeft)
                 + " của S (" + near.getLabel() + ") đỏ, con " + side(!xIsLeft) + " đen → đổi màu S và "
@@ -436,7 +449,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
         near.setColor(NodeColor.BLACK);
         s.setColor(NodeColor.RED);
         record(r, StepType.RECOLOR, "Đã đổi màu S và con " + side(xIsLeft) + " của S", D_C3_COLOR, s, near);
-        // Xoay tại anh em rồi xác định anh em mới cho NDK-TH4.
+        // Xoay tại anh em; newS: nút anh em mới của x để chuyển sang NDK-TH4.
         rotate(s, !xIsLeft, r, D_C3_ROTATE);
         RBNode<K> newS = rb(child(p, !xIsLeft));
         record(r, StepType.VISIT, "S mới = " + newS.getLabel(), D_C3_NEW_S, newS);
@@ -444,8 +457,9 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
     }
 
     // NDK-TH4: dùng con xa đỏ để khôi phục cân bằng đen.
+    // p: cha; s: anh em đen; xIsLeft: vị trí trái/phải của x; sym: nhãn đối xứng; r: bộ ghi bước.
     private void deleteCase4(RBNode<K> p, RBNode<K> s, boolean xIsLeft, String sym, StepRecorder r) {
-        // Xác định con xa và ghi trường hợp trước khi đổi màu.
+        // far: con của s nằm xa phía nút đen kép x (đang màu đỏ).
         RBNode<K> far = rb(child(s, !xIsLeft));
         record(r, StepType.CASE, "NDK‑TH4" + sym + ": S = " + s.getLabel() + " đen, con " + side(!xIsLeft)
                 + " của S (" + far.getLabel() + ") đỏ → S lấy màu của cha, cha và " + far.getLabel()
@@ -462,6 +476,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
 
 
     // Chọn phép xoay trái hoặc phải theo hướng được yêu cầu.
+    // x: nút tâm xoay; left: true để xoay trái, false để xoay phải; r: bộ ghi bước; line: dòng giả mã.
     private void rotate(RBNode<K> x, boolean left, StepRecorder r, int line) {
         // Cờ hướng bật thì xoay trái.
         if (left) {
@@ -474,11 +489,11 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
 
     // Xoay trái quanh nút x và ghi trạng thái trước, sau khi xoay.
     private void rotateLeft(RBNode<K> x, StepRecorder r, int line) {
-        // Chọn con phải làm nút thay x.
+        // y: con phải của x, sẽ đi lên thay vị trí của x.
         BinaryNode<K> y = x.getRight();
         record(r, StepType.ROTATE_LEFT, "Trước khi xoay trái tại " + x.getLabel() + ": " + y.getLabel()
                 + " sẽ lên thay chỗ " + x.getLabel(), line, x, y);
-        // Lưu cha cũ và chuyển cây con trái của y sang phải của x.
+        // p: cha cũ của x; đồng thời chuyển cây con trái của y sang làm con phải của x.
         BinaryNode<K> p = x.getParent();
         x.setRight(y.getLeft());
         // Nếu x là gốc thì đặt y làm gốc.
@@ -499,11 +514,11 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
 
     // Xoay phải quanh nút x và ghi trạng thái trước, sau khi xoay.
     private void rotateRight(RBNode<K> x, StepRecorder r, int line) {
-        // Chọn con trái làm nút thay x.
+        // y: con trái của x, sẽ đi lên thay vị trí của x.
         BinaryNode<K> y = x.getLeft();
         record(r, StepType.ROTATE_RIGHT, "Trước khi xoay phải tại " + x.getLabel() + ": " + y.getLabel()
                 + " sẽ lên thay chỗ " + x.getLabel(), line, x, y);
-        // Lưu cha cũ và chuyển cây con phải của y sang trái của x.
+        // p: cha cũ của x; đồng thời chuyển cây con phải của y sang làm con trái của x.
         BinaryNode<K> p = x.getParent();
         x.setLeft(y.getRight());
         // Nếu x là gốc thì đặt y làm gốc.
@@ -529,7 +544,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
         return (RBNode<K>) node;
     }
 
-    // Lấy con ở phía được chọn.
+    // Lấy con ở phía được chọn (left = true lấy con trái, false lấy con phải).
     private BinaryNode<K> child(BinaryNode<K> node, boolean left) {
         // Cờ hướng bật thì lấy con trái.
         if (left) {
@@ -559,7 +574,7 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
         return String.valueOf(node.getLabel());
     }
 
-    // Tạo bộ ghi giữ nội dung bước nhưng thay số dòng giả mã.
+    // Tạo bộ ghi giữ nội dung bước nhưng thay số dòng giả mã (r: bộ ghi gốc; line: dòng giả mã cố định).
     private StepRecorder atLine(final StepRecorder r, final int line) {
         // Trả nguyên bộ ghi rỗng khi không cần lưu bước.
         if (r == NoOpStepRecorder.INSTANCE) {

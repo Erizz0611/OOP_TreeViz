@@ -1,35 +1,34 @@
 package treeviz.util;
 
-// Tạo chuỗi ví dụ có đúng n nút để dùng khi nhập cây.
-// Các chuỗi đều được TreeTextParser đọc: cây thường, cây nhị phân và dãy khóa.
+// Sinh các chuỗi dữ liệu cây mẫu có đúng n nút cho từng loại cây.
 public final class TreeExamples {
 
-    // Số nút ít nhất.
+    // Số nút ít nhất cho phép khi tạo ví dụ.
     public static final int MIN_NODES = 1;
 
-    // Số nút nhiều nhất.
+    // Số nút nhiều nhất cho phép khi tạo ví dụ.
     public static final int MAX_NODES = 10;
 
-    // Khóa ví dụ cho cây nhị phân tìm kiếm, lấy n khóa đầu để tạo cây khá cân đối.
+    // Dãy khoá mẫu tạo cây nhị phân tìm kiếm tương đối cân đối.
     private static final int[] SEARCH_KEYS = {50, 30, 70, 20, 40, 60, 80, 10, 35, 65};
 
-    // Khóa ví dụ cho cây đỏ-đen, có đoạn tăng dần để minh họa phép xoay và đổi màu.
+    // Dãy khoá mẫu có đoạn tăng dần để kích hoạt xoay cây đỏ-đen.
     private static final int[] RED_BLACK_KEYS = {10, 20, 30, 15, 25, 5, 1, 40, 35, 50};
 
+    // Chặn khởi tạo đối tượng vì chỉ dùng các phương thức tĩnh.
     private TreeExamples() {
-        // Lớp tiện ích: không cho tạo đối tượng.
     }
 
-    // Tạo cây thường dạng ngoặc; nút i có các con 3i+1, 3i+2, 3i+3 nếu nhỏ hơn n.
-    // Ví dụ n = 7: a(b(e, f, g), c, d).
+    // Tạo chuỗi cây tổng quát dạng ngoặc gồm đúng n nút.
     public static String generalTree(int n) {
+        // Kiểm tra số nút hợp lệ rồi dựng đệ quy từ nút gốc 0.
         checkCount(n);
         return generalNode(0, n);
     }
 
-    // Tạo cây nhị phân hoàn chỉnh theo mức với n nhãn từ A trở đi.
-    // Ví dụ n = 7: A B C D E F G.
+    // Tạo chuỗi cây nhị phân hoàn chỉnh theo mức gồm n nhãn từ A.
     public static String binaryTree(int n) {
+        // sb: bộ đệm ghép các nhãn A, B, C...; i: chỉ số thứ tự nút từ 0 đến n - 1.
         checkCount(n);
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < n; i++) {
@@ -41,37 +40,45 @@ public final class TreeExamples {
         return sb.toString();
     }
 
-    // Tạo dãy n khóa cho cây nhị phân tìm kiếm.
-    // Ví dụ n = 7: 50 30 70 20 40 60 80.
+    // Tạo chuỗi n khoá mẫu cho cây nhị phân tìm kiếm.
     public static String searchTreeKeys(int n) {
+        // Kiểm tra số nút hợp lệ rồi lấy n khoá đầu trong SEARCH_KEYS.
         checkCount(n);
         return firstKeys(SEARCH_KEYS, n);
     }
 
-    // Tạo dãy n khóa cho cây đỏ-đen.
-    // Ví dụ n = 6: 10 20 30 15 25 5.
+    // Tạo chuỗi n khoá mẫu cho cây đỏ-đen.
     public static String redBlackKeys(int n) {
+        // Kiểm tra số nút hợp lệ rồi lấy n khoá đầu trong RED_BLACK_KEYS.
         checkCount(n);
         return firstKeys(RED_BLACK_KEYS, n);
     }
 
-    // Tạo nhãn nút i và đệ quy tạo các nút con.
+    // Dựng chuỗi dạng ngoặc cho nút i và tối đa 3 con 3i+1..3i+3.
+    // i: chỉ số nút hiện tại (0 ứng với 'a'); n: tổng số nút cần sinh.
     private static String generalNode(int i, int n) {
+        // sb: bộ đệm ghép biểu thức ngoặc của cây con gốc i.
         StringBuilder sb = new StringBuilder();
         sb.append((char) ('a' + i));
+        // hasChild: cờ cho biết nút i đã ghi con nào chưa (để chọn '(' hay ", ").
+        // c: chỉ số của từng nút con trực tiếp (tối đa 3 con từ 3*i + 1 đến 3*i + 3).
         boolean hasChild = false;
         for (int c = 3 * i + 1; c <= 3 * i + 3 && c < n; c++) {
             sb.append(hasChild ? ", " : "(");
             sb.append(generalNode(c, n));
             hasChild = true;
         }
+        // Đóng ngoặc nếu nút có ít nhất một con.
         if (hasChild) {
             sb.append(')');
         }
         return sb.toString();
     }
 
+    // Ghép n phần tử đầu của mảng khoá thành chuỗi cách nhau bởi dấu cách.
+    // keys: mảng khoá mẫu nguồn; n: số lượng khoá đầu cần lấy.
     private static String firstKeys(int[] keys, int n) {
+        // sb: bộ đệm ghép chuỗi kết quả; i: chỉ số duyệt từ 0 đến n - 1.
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < n; i++) {
             if (i > 0) {
@@ -82,7 +89,9 @@ public final class TreeExamples {
         return sb.toString();
     }
 
+    // Kiểm tra số nút n nằm trong khoảng [MIN_NODES, MAX_NODES].
     private static void checkCount(int n) {
+        // Ném ngoại lệ nếu số nút nằm ngoài giới hạn cho phép.
         if (n < MIN_NODES || n > MAX_NODES) {
             throw new IllegalArgumentException("Số nút phải từ " + MIN_NODES + " đến " + MAX_NODES);
         }

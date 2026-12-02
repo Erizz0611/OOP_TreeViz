@@ -9,159 +9,141 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
-/**
- * Toàn bộ màu, cỡ chữ, kích thước và chuỗi style của giao diện (chủ đề “Vườn cây”: nút là lá xanh,
- * cạnh là cành nâu, bước đang chạy là nắng vàng). Không lớp nào khác được viết mã màu trực tiếp:
- * muốn đổi giao diện chỉ cần sửa lớp này.
- * <p>
- * Hằng {@link Color} dùng khi vẽ hình ({@code Circle}, {@code Line}…); các phương thức
- * {@code styleXxx(...)} gọi {@code setStyle(...)} kiểu CSS lên control, nhờ đó không cần file CSS.
- * <p>
- * Kỹ thuật OOP minh hoạ: lớp tiện ích {@code final} (constructor {@code private}), hằng
- * {@code public static final}, phương thức tĩnh, chồng phương thức ({@code font(double)} /
- * {@code font(double, boolean)}), đóng gói chi tiết trình bày.
- */
+// Tập trung toàn bộ bảng màu, phông chữ, kích thước và hàm định dạng giao diện.
 public final class Theme {
 
-    // ===================== Bảng màu =====================
-
-    /** Nền cửa sổ (trắng ngả lá). */
+    // Màu nền chính của cửa sổ.
     public static final Color GROUND = Color.web("#F3F6F1");
-    /** Nền các panel. */
+    // Màu nền trắng của các panel.
     public static final Color SURFACE = Color.web("#FFFFFF");
-    /** Viền 1px của panel. */
+    // Màu viền mảnh của các panel.
     public static final Color BORDER = Color.web("#DCE5D8");
-    /** Kẻ giữa các dòng nhật ký, rãnh thanh trượt. */
+    // Màu đường kẻ phân cách và rãnh thanh trượt.
     public static final Color RULE = Color.web("#EBF0E8");
-    /** Viền ô nhập, nút phụ. */
+    // Màu viền ô nhập và nút phụ.
     public static final Color CONTROL = Color.web("#B9C8B4");
-    /** Chữ chính. */
+    // Màu chữ chính.
     public static final Color INK = Color.web("#17251B");
-    /** Chữ phụ, mô tả, nhãn nhóm. */
+    // Màu chữ phụ, mô tả và nhãn nhóm.
     public static final Color MUTED = Color.web("#4D5C51");
-    /** Số dòng giả mã, chữ gợi ý. */
+    // Màu số dòng giả mã và chữ gợi ý.
     public static final Color FAINT = Color.web("#5F6E63");
-    /** Màu chủ đạo: nút bấm chính, loại cây đang chọn, viền nút cây. */
+    // Màu chủ đạo cho nút chính, loại đang chọn và viền nút cây.
     public static final Color FOREST = Color.web("#2F6B3F");
-    /** Nút cây đã thăm / tìm thấy / đã đưa ra. */
+    // Màu nút cây đã thăm, tìm thấy hoặc đã đưa ra.
     public static final Color LEAF = Color.web("#3A7D4A");
-    /** Nền nút cây bình thường. */
+    // Màu nền nút cây ở trạng thái bình thường.
     public static final Color LEAF_PALE = Color.web("#EEF5EC");
-    /** Cạnh (cành) của cây. */
+    // Màu cạnh nối giữa các nút cây.
     public static final Color BARK = Color.web("#8B6F4E");
-    /** Nút đang xét, viền dòng giả mã đang chạy. */
+    // Màu nút đang xét và viền dòng giả mã hiện tại.
     public static final Color SUN = Color.web("#F2B33D");
-    /** Cạnh trên đường đang xét, viền nút đang xét. */
+    // Màu cạnh trên đường đang xét và viền nút đang xét.
     public static final Color SUN_DEEP = Color.web("#C98A10");
-    /** Nút đã đi qua, nền dòng giả mã đang chạy, nhãn trường hợp. */
+    // Màu nút đã đi qua, nền dòng giả mã và nhãn trường hợp.
     public static final Color SUN_PALE = Color.web("#FFF3D1");
-    /** Nút đỏ của cây đỏ‑đen. */
+    // Màu nút đỏ của cây đỏ-đen.
     public static final Color RB_RED = Color.web("#C62828");
-    /** Nút đen và NIL của cây đỏ‑đen. */
+    // Màu nút đen và ô NIL của cây đỏ-đen.
     public static final Color RB_BLACK = Color.web("#1F2421");
-    /** Thông báo lỗi, viền nút sắp bị xoá. */
+    // Màu báo lỗi và viền nút sắp bị xoá.
     public static final Color ERROR = Color.web("#B3261E");
-    /** Chữ trên nền {@link #SUN_PALE} (nhãn trường hợp), đủ tương phản. */
+    // Màu chữ trên nền SUN_PALE cho nhãn trường hợp.
     public static final Color SUN_INK = Color.web("#7A5300");
-    /** Chữ trắng trên nền đậm. */
+    // Màu chữ trắng trên nền đậm.
     public static final Color WHITE = Color.WHITE;
 
-    // ===================== Chữ =====================
-
-    /** Họ chữ giao diện (có sẵn trên Windows, hiển thị tốt tiếng Việt). */
+    // Họ phông chữ giao diện chính.
     public static final String FONT_FAMILY = "Segoe UI";
-    /** Họ chữ đậm vừa (600) đi kèm {@link #FONT_FAMILY}. */
+    // Họ phông chữ đậm vừa trên Windows.
     public static final String SEMIBOLD_FAMILY = "Segoe UI Semibold";
-    /** Họ chữ giả mã. */
+    // Họ phông chữ đơn cách cho giả mã.
     public static final String MONO_FAMILY = "Consolas";
-    /** Cỡ nhãn, chú thích. */
+    // Cỡ chữ nhỏ cho nhãn và chú thích.
     public static final double SIZE_SMALL = 12;
-    /** Cỡ chữ thường, nút bấm. */
+    // Cỡ chữ chuẩn cho nội dung và nút bấm.
     public static final double SIZE_BODY = 14;
-    /** Cỡ thông điệp bước. */
+    // Cỡ chữ cho thông điệp mô tả bước.
     public static final double SIZE_STEP = 16;
-    /** Cỡ tiêu đề cửa sổ. */
+    // Cỡ chữ cho tiêu đề cửa sổ.
     public static final double SIZE_TITLE = 20;
-    /** Cỡ chữ giả mã. */
+    // Cỡ chữ cho vùng hiển thị giả mã.
     public static final double SIZE_CODE = 12.5;
 
-    // ===================== Kích thước =====================
-
-    /** Bán kính nút cây. */
+    // Bán kính cơ bản của mỗi nút cây.
     public static final double NODE_RADIUS = 19;
-    /** Khoảng cách ngang giữa hai nút liền nhau trong duyệt giữa. */
+    // Khoảng cách ngang chuẩn giữa hai cột nút liền kề.
     public static final double NODE_GAP_X = 50;
-    /** Khoảng cách giữa hai mức. */
+    // Khoảng cách dọc giữa hai mức liên tiếp của cây.
     public static final double LEVEL_GAP_Y = 70;
-    /** Lề quanh hình vẽ. */
+    // Lề trống bao quanh hình vẽ cây.
     public static final double CANVAS_MARGIN = 40;
-    /** Chiều rộng cột phải. */
+    // Chiều rộng cố định của cột phải.
     public static final double RIGHT_WIDTH = 400;
-    /** Chiều cao nút bấm, ô nhập. */
+    // Chiều cao chuẩn của nút bấm và ô nhập.
     public static final double CONTROL_HEIGHT = 32;
-    /** Khoảng cách giữa các panel. */
+    // Khoảng cách giữa các panel.
     public static final double GAP = 12;
-    /** Lề vùng giữa. */
+    // Lề ngang của vùng nội dung giữa.
     public static final double PAGE_PADDING = 24;
-    /** Đường kính viên kết quả trong dải kết quả. */
+    // Đường kính viên tròn trong dải kết quả.
     public static final double BUBBLE_SIZE = 26;
 
+    // Chặn khởi tạo đối tượng cho lớp tiện ích.
     private Theme() {
-        // Lớp tiện ích: không cho tạo đối tượng.
+        // Không cần khởi tạo gì.
     }
 
-    // ===================== Hàm tiện ích =====================
-
-    /**
-     * Đổi màu sang dạng {@code #RRGGBB} để ghép vào chuỗi style.
-     *
-     * @param c màu
-     * @return chuỗi mã màu
-     */
+    // Chuyển đối tượng Color sang chuỗi mã màu #RRGGBB cho CSS.
     public static String css(Color c) {
+        // c: màu JavaFX đầu vào; r, g, b: ba kênh đỏ, lục, lam quy đổi về 0..255.
         int r = (int) Math.round(c.getRed() * 255);
         int g = (int) Math.round(c.getGreen() * 255);
         int b = (int) Math.round(c.getBlue() * 255);
-        // String.format giống printf của C: %02X in số nguyên dạng hệ 16, 2 chữ số, thêm 0 ở đầu.
+        // Định dạng thành chuỗi thập lục phân 6 ký tự.
         return String.format("#%02X%02X%02X", r, g, b);
     }
 
-    /** Phông chữ giao diện thường. */
+    // Tạo phông chữ giao diện nét thường theo cỡ chỉ định.
     public static Font font(double size) {
+        // Trả về phông chữ chính với độ đậm bình thường.
         return Font.font(FONT_FAMILY, FontWeight.NORMAL, size);
     }
 
-    /**
-     * Phông chữ giao diện, đậm vừa (600) nếu {@code bold}. Chồng phương thức với {@link #font(double)}.
-     * Trên Windows độ đậm 600 là một họ chữ riêng ("Segoe UI Semibold"); máy không có họ đó thì dùng đậm thường.
-     */
+    // Tạo phông chữ giao diện, chọn nét đậm vừa khi cần in đậm.
     public static Font font(double size, boolean bold) {
+        // Không in đậm thì dùng phông thường.
         if (!bold) {
             return font(size);
         }
+        // Ưu tiên họ Semibold nếu hệ thống có sẵn, ngược lại dùng BOLD.
         if (Font.getFamilies().contains(SEMIBOLD_FAMILY)) {
             return Font.font(SEMIBOLD_FAMILY, size);
         }
         return Font.font(FONT_FAMILY, FontWeight.BOLD, size);
     }
 
-    /** Phông chữ đậm cho số trong nút cây. */
+    // Tạo phông chữ đậm cho nhãn bên trong nút cây.
     public static Font nodeFont() {
+        // Trả về phông chính in đậm cỡ chuẩn.
         return Font.font(FONT_FAMILY, FontWeight.BOLD, SIZE_BODY);
     }
 
-    /** Phông chữ giả mã. */
+    // Tạo phông chữ đơn cách cho dòng giả mã.
     public static Font monoFont() {
+        // Trả về phông Consolas cỡ giả mã.
         return Font.font(MONO_FAMILY, SIZE_CODE);
     }
 
-    /** Style nền cửa sổ. */
+    // Trả về chuỗi CSS nền của cửa sổ chính.
     public static String groundStyle() {
+        // Ghép màu nền GROUND vào thuộc tính CSS.
         return "-fx-background-color: " + css(GROUND) + ";";
     }
 
-    /** Style một panel trắng: viền 1px, bo 8px, đệm 16px. */
+    // Trả về chuỗi CSS cho một panel trắng có viền và bo góc.
     public static String panelStyle() {
+        // Ghép nền trắng, viền 1px, bo góc 8px và đệm 16px.
         return "-fx-background-color: " + css(SURFACE) + ";"
                 + "-fx-border-color: " + css(BORDER) + ";"
                 + "-fx-border-width: 1;"
@@ -170,13 +152,15 @@ public final class Theme {
                 + "-fx-padding: 16;";
     }
 
-    /** Đặt style panel cho một vùng bố cục. */
+    // Áp dụng kiểu panel chuẩn cho một vùng bố cục.
     public static void stylePanel(Region region) {
+        // Gán chuỗi CSS panel cho vùng truyền vào.
         region.setStyle(panelStyle());
     }
 
-    /** Nút chính (mỗi thanh công cụ đúng một nút): nền {@link #FOREST}, chữ trắng. */
+    // Định dạng nút bấm chính với nền màu chủ đạo và chữ trắng.
     public static void stylePrimary(Button button) {
+        // Đặt phông đậm, chiều cao chuẩn và style nền FOREST.
         button.setFont(font(SIZE_BODY, true));
         button.setMinHeight(CONTROL_HEIGHT);
         button.setPrefHeight(CONTROL_HEIGHT);
@@ -188,8 +172,9 @@ public final class Theme {
                 + "-fx-cursor: hand;");
     }
 
-    /** Nút phụ: nền trắng, viền {@link #CONTROL}. */
+    // Định dạng nút bấm phụ với nền trắng và viền CONTROL.
     public static void styleSecondary(Button button) {
+        // Đặt phông thường, chiều cao chuẩn và style nền trắng có viền.
         button.setFont(font(SIZE_BODY));
         button.setMinHeight(CONTROL_HEIGHT);
         button.setPrefHeight(CONTROL_HEIGHT);
@@ -203,8 +188,9 @@ public final class Theme {
                 + "-fx-cursor: hand;");
     }
 
-    /** Ô nhập: cao 32px, viền {@link #CONTROL}, bo 6px. */
+    // Định dạng ô nhập văn bản theo chiều rộng và chiều cao chuẩn.
     public static void styleField(TextField field, double width) {
+        // Đặt phông, kích thước và viền bo góc cho ô nhập.
         field.setFont(font(SIZE_BODY));
         field.setPrefWidth(width);
         field.setMinHeight(CONTROL_HEIGHT);
@@ -217,8 +203,9 @@ public final class Theme {
                 + "-fx-border-radius: 6;");
     }
 
-    /** Ô chọn (số nút…): giống ô nhập. */
+    // Định dạng ô chọn thả xuống đồng bộ với ô nhập.
     public static void styleCombo(ComboBox<?> combo, double width) {
+        // Đặt kích thước, viền bo góc và phông chữ cho ComboBox.
         combo.setPrefWidth(width);
         combo.setMinHeight(CONTROL_HEIGHT);
         combo.setPrefHeight(CONTROL_HEIGHT);
@@ -231,16 +218,18 @@ public final class Theme {
                 + "-fx-font-size: " + SIZE_BODY + "px;");
     }
 
-    /** Nhãn chữ thường màu {@code color}. */
+    // Tạo nhãn chữ với cỡ, độ đậm và màu chữ chỉ định.
     public static Label label(String text, double size, boolean bold, Color color) {
+        // label: nhãn JavaFX vừa tạo với nội dung text, phông chữ và màu chữ chỉ định.
         Label label = new Label(text);
         label.setFont(font(size, bold));
         label.setTextFill(color);
         return label;
     }
 
-    /** Nhãn trường hợp/loại bước: nền {@link #SUN_PALE}, bo tròn, chữ nhỏ đậm. */
+    // Định dạng nhãn trạng thái dạng viên bo tròn nền nắng nhạt.
     public static void styleBadge(Label badge) {
+        // Đặt phông nhỏ đậm, màu chữ tương phản và nền bo tròn.
         badge.setFont(font(SIZE_SMALL, true));
         badge.setTextFill(SUN_INK);
         badge.setStyle("-fx-background-color: " + css(SUN_PALE) + ";"

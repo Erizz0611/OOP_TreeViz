@@ -25,58 +25,70 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import treeviz.trace.AlgorithmTrace;
 
-/**
- * Cửa sổ chính, đi theo 4 bước trên một màn hình:
- * <ol>
- *   <li><b>Chọn số nút</b> (1–10).</li>
- *   <li><b>Chọn loại cây</b>: cây thường, cây nhị phân, cây nhị phân tìm kiếm, cây đỏ‑đen.</li>
- *   <li><b>Nhập cây</b> có đúng số nút đã chọn, theo cú pháp của loại đó rồi bấm “Dựng cây”.</li>
- *   <li><b>Chức năng</b>: chỉ hiện sau khi dựng cây thành công, đúng các thao tác của loại cây đã chọn.</li>
- * </ol>
- * Bên dưới là vùng vẽ, dải kết quả, thanh phát lại; cột phải là thẻ bước, giả mã, nhật ký.
- * <p>
- * Kỹ thuật OOP minh hoạ: hợp thành (cửa sổ tạo và sở hữu các panel), đa hình qua {@code List<TreeTool>}
- * (cửa sổ chỉ gọi phương thức của lớp cha), Observer ({@link StepPlayerListener}), lớp vô danh xử lý sự kiện,
- * layout pane ({@code BorderPane}, {@code VBox}, {@code HBox}, {@code StackPane}).
- */
+// Cửa sổ chính tổ chức luồng 4 bước, vùng vẽ cây, thanh phát và cột phải.
 public class WorkspaceWindow implements StepPlayerListener {
 
+    // Khung bố cục chính của toàn bộ cửa sổ.
     private final BorderPane root = new BorderPane();
+    // Bộ phát bước dùng chung cho mọi thành phần.
     private final StepPlayer player = new StepPlayer();
+    // Vùng vẽ đồ hoạ cho ảnh chụp cây.
     private final TreeCanvasView treeView = new TreeCanvasView();
+    // Danh sách 4 bộ công cụ ứng với 4 loại cây.
     private final List<TreeTool> tools = new ArrayList<TreeTool>();
+    // Danh sách nút chọn loại cây tương ứng với tools.
     private final List<Button> typeButtons = new ArrayList<Button>();
+    // Ô chọn số nút của cây nhập vào.
     private final ComboBox<Integer> countCombo = new ComboBox<Integer>();
+    // Nhãn mô tả loại cây đang chọn.
     private final Label descriptionLabel = Theme.label("", Theme.SIZE_BODY, false, Theme.MUTED);
+    // Nhãn gợi ý cú pháp nhập cây.
     private final Label hintLabel = Theme.label("", Theme.SIZE_SMALL, false, Theme.MUTED);
+    // Ô nhập chuỗi mô tả cây.
     private final TextField input = new TextField();
+    // Nút điền nhanh dữ liệu ví dụ.
     private final Button exampleButton = new Button("Ví dụ");
+    // Nút dựng cây từ chuỗi đã nhập.
     private final Button buildButton = new Button("Dựng cây");
+    // Nhãn tiêu đề mục 4 hiển thị tên loại cây.
     private final Label functionTitle = Theme.label("", Theme.SIZE_BODY, true, Theme.INK);
+    // Vùng chứa thanh công cụ chức năng của loại cây đang chọn.
     private final HBox functionHolder = new HBox();
+    // Khung cuộn bọc vùng vẽ cây.
     private final ScrollPane scroll = new ScrollPane();
+    // Thanh chú thích màu trạng thái đặt ở góc vùng vẽ.
     private final LegendBar legend = new LegendBar();
+    // Dải hiển thị đường đi hoặc kết quả duyệt dưới vùng vẽ.
     private final ResultStrip resultStrip = new ResultStrip();
+    // Thanh điều khiển phát, dừng, tua bước và tốc độ.
     private final ControlBar controlBar = new ControlBar(player);
+    // Thẻ hiển thị số bước và thông điệp ở cột phải.
     private final StepCard stepCard = new StepCard();
+    // Panel hiển thị giả mã và tô sáng dòng đang chạy.
     private final PseudocodePanel pseudocodePanel = new PseudocodePanel();
+    // Panel liệt kê nhật ký các bước đã chạy.
     private final LogPanel logPanel = new LogPanel();
+    // Cột phải chứa thẻ bước, giả mã và nhật ký.
     private final VBox rightColumn = new VBox(Theme.GAP);
+    // Bộ công cụ của loại cây đang được chọn.
     private TreeTool current;
 
-    /** Dựng toàn bộ cửa sổ và chọn loại cây đầu tiên. */
+    // Khởi tạo toàn bộ giao diện cửa sổ và chọn sẵn loại cây đầu tiên.
     public WorkspaceWindow() {
-        // Upcasting: bốn bộ công cụ khác nhau cùng nằm trong danh sách kiểu lớp cha TreeTool.
+        // Khởi tạo danh sách 4 bộ công cụ cây.
         tools.add(new GeneralTreeTool(player, treeView));
         tools.add(new BinaryTreeTool(player, treeView));
         tools.add(new SearchTreeTool(player, treeView));
         tools.add(new RedBlackTool(player, treeView));
+        // Đăng ký các thành phần giao diện lắng nghe thay đổi từ StepPlayer.
         player.addListener(this);
         player.addListener(stepCard);
         player.addListener(pseudocodePanel);
         player.addListener(logPanel);
         player.addListener(resultStrip);
+        // Chuyển sự kiện nhấp vào nút cây tới bộ công cụ đang hoạt động.
         treeView.setNodeClickListener(new NodeClickListener() {
+            // Chuyển tiếp id nút vừa nhấp cho công cụ hiện tại.
             @Override
             public void nodeClicked(int nodeId) {
                 if (current != null) {
@@ -84,6 +96,7 @@ public class WorkspaceWindow implements StepPlayerListener {
                 }
             }
         });
+        // Gắn vùng vẽ vào khung cuộn, dựng bố cục giữa và phải rồi chọn cây đầu.
         scroll.setContent(treeView.getPane());
         root.setStyle(Theme.groundStyle());
         root.setCenter(buildCenter());
@@ -91,24 +104,24 @@ public class WorkspaceWindow implements StepPlayerListener {
         selectTool(tools.get(0));
     }
 
-    /** @return gốc của scene graph */
+    // Trả về nút gốc của cửa sổ để gắn vào Scene.
     public Parent getRoot() {
+        // Trả về BorderPane chính.
         return root;
     }
 
-    /** Dừng tự chạy (gọi khi đóng ứng dụng). */
+    // Dừng chế độ tự chạy khi đóng ứng dụng.
     public void shutdown() {
+        // Tạm dừng bộ phát bước.
         player.pause();
     }
 
-    /**
-     * Chọn loại cây: đổi gợi ý nhập, xoá cây cũ, ẩn chức năng cho tới khi dựng cây mới.
-     *
-     * @param tool bộ công cụ của loại cây được chọn
-     */
+    // Chuyển sang loại cây mới, cập nhật gợi ý, chú thích và ẩn chức năng cũ.
     public void selectTool(TreeTool tool) {
+        // Dừng tự chạy cũ và cập nhật bộ công cụ hiện tại.
         player.pause();
         current = tool;
+        // Tô nút loại cây đang chọn bằng kiểu chính, các nút khác bằng kiểu phụ.
         for (int i = 0; i < tools.size(); i++) {
             if (tools.get(i) == tool) {
                 Theme.stylePrimary(typeButtons.get(i));
@@ -116,6 +129,7 @@ public class WorkspaceWindow implements StepPlayerListener {
                 Theme.styleSecondary(typeButtons.get(i));
             }
         }
+        // Cập nhật mô tả, gợi ý nhập, chú thích màu, tiêu đề kết quả và cột phải.
         descriptionLabel.setText(tool.getDescription());
         hintLabel.setText(tool.getInputHint() + " Cây phải có đúng số nút đã chọn ở bước 1.");
         input.setText("");
@@ -124,46 +138,58 @@ public class WorkspaceWindow implements StepPlayerListener {
         resultStrip.setTitle(tool.getResultTitle());
         tool.onActivated();
         rebuildRight(tool);
+        // Xoá cây cũ và ẩn thanh chức năng tới khi dựng cây mới thành công.
         tool.reset();
         showFunctions(false);
     }
 
+    // Cập nhật hình vẽ cây khi bộ phát chuyển sang bước mới.
     @Override
     public void stepChanged(AlgorithmTrace trace, int index) {
+        // Yêu cầu vùng vẽ hiển thị bước mới.
         treeView.showStep(trace, index);
     }
 
+    // Bỏ qua sự kiện đổi trạng thái tự chạy vì thanh điều khiển tự xử lý.
     @Override
     public void playingChanged(boolean playing) {
-        // Thanh điều khiển tự đổi biểu tượng; cửa sổ không cần làm gì.
+        // Cửa sổ không cần xử lý thêm.
     }
 
+    // Cập nhật chữ gợi ý trong ô nhập theo số nút và loại cây hiện tại.
     private void updatePrompt() {
+        // Sinh chuỗi ví dụ tương ứng để đặt làm promptText.
         input.setPromptText("Ví dụ: " + current.getExample(countCombo.getValue()));
     }
 
-    /** Hiện/ẩn thanh chức năng (chỉ hiện khi đã có cây). */
+    // Hiện thanh chức năng khi đã dựng cây hoặc hiện lời nhắc khi chưa có cây.
     private void showFunctions(boolean visible) {
+        // Đã có cây thì gắn thanh công cụ riêng của loại cây vào mục 4.
         if (visible) {
             functionTitle.setText("4. Chức năng của " + current.getTitle().toLowerCase());
             functionHolder.getChildren().setAll(current.getToolbar());
             HBox.setHgrow(current.getToolbar(), Priority.ALWAYS);
+        // Chưa có cây thì hiện dòng nhắc dựng cây trước.
         } else {
             functionTitle.setText("4. Chức năng");
+            // wait: nhãn nhắc tạm thời đặt ở mục 4 khi chưa dựng cây.
             Label wait = Theme.label("Dựng cây xong, các chức năng của " + current.getTitle().toLowerCase()
                     + " sẽ hiện ở đây.", Theme.SIZE_SMALL, false, Theme.FAINT);
             functionHolder.getChildren().setAll(wait);
         }
     }
 
-    /** Cột giữa: panel 4 bước (số nút, loại cây, nhập cây, chức năng), vùng vẽ, dải kết quả, thanh phát. */
+    // Dựng cột giữa gồm tiêu đề, panel 4 bước, vùng vẽ, dải kết quả và thanh phát.
     private Node buildCenter() {
+        // appTitle: nhãn tiêu đề lớn của ứng dụng ở đầu cột giữa.
         Label appTitle = Theme.label("TreeViz – Mô phỏng cấu trúc cây", Theme.SIZE_TITLE, true, Theme.INK);
         descriptionLabel.setWrapText(true);
         descriptionLabel.setMinHeight(Region.USE_PREF_SIZE);
 
+        // firstRow: hàng ngang gom bước 1 (số nút) và bước 2 (loại cây).
         HBox firstRow = new HBox(16, buildCountRow(), buildTypeRow());
         firstRow.setAlignment(Pos.CENTER_LEFT);
+        // setup: panel trắng gom toàn bộ 4 bước thiết lập và thanh chức năng.
         VBox setup = new VBox(10, firstRow, buildInputRow(), hintLabel, buildFunctionRow());
         setup.setPadding(new Insets(14));
         Theme.stylePanel(setup);
@@ -171,6 +197,7 @@ public class WorkspaceWindow implements StepPlayerListener {
         hintLabel.setWrapText(true);
         hintLabel.setMinHeight(Region.USE_PREF_SIZE);
 
+        // drawArea: vùng vẽ có khung cuộn và thanh chú thích; center: cột dọc chính giữa cửa sổ.
         StackPane drawArea = buildDrawArea();
         VBox center = new VBox(12, appTitle, descriptionLabel, setup, drawArea, resultStrip.getRoot(),
                 controlBar.getRoot());
@@ -179,17 +206,21 @@ public class WorkspaceWindow implements StepPlayerListener {
         return center;
     }
 
-    /** Hàng “1. Số nút”: ô chọn 1–10; đổi số nút thì mọi bộ công cụ cùng đổi. */
+    // Dựng hàng bước 1 chọn số nút và đồng bộ số nút tới mọi công cụ.
     private Node buildCountRow() {
+        // Nạp các lựa chọn số nút từ MIN_NODES tới MAX_NODES và đặt mặc định là 7.
         for (int i = TreeTool.MIN_NODES; i <= TreeTool.MAX_NODES; i++) {
             countCombo.getItems().add(i);
         }
         countCombo.setValue(7);
+        // t: từng bộ công cụ trong danh sách tools được đồng bộ số nút mặc định.
         for (TreeTool t : tools) {
             t.setNodeCount(7);
         }
+        // Định dạng ô chọn và cập nhật mọi công cụ cùng gợi ý khi đổi giá trị.
         Theme.styleCombo(countCombo, 70);
         countCombo.setOnAction(new EventHandler<ActionEvent>() {
+            // Đồng bộ số nút mới tới tất cả công cụ và làm mới gợi ý nhập.
             @Override
             public void handle(ActionEvent event) {
                 for (TreeTool t : tools) {
@@ -200,24 +231,27 @@ public class WorkspaceWindow implements StepPlayerListener {
                 }
             }
         });
+        // row: hàng ngang gồm nhãn bước 1 và ô chọn số nút countCombo.
         HBox row = new HBox(8, stepLabel("1. Số nút"), countCombo);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
-    /** Hàng “2. Loại cây”: mỗi loại một nút, nút đang chọn tô màu chính. */
+    // Dựng hàng bước 2 gồm các nút chuyển đổi giữa 4 loại cây.
     private Node buildTypeRow() {
+        // row: hàng ngang chứa nhãn bước 2 và 4 nút loại cây; typeLabel: nhãn "2. Loại cây".
         HBox row = new HBox(8);
         row.setAlignment(Pos.CENTER_LEFT);
         Label typeLabel = stepLabel("2. Loại cây");
         typeLabel.setMinWidth(Region.USE_PREF_SIZE);
         row.getChildren().add(typeLabel);
+        // tool: từng bộ công cụ loại cây; b: nút bấm chọn tương ứng với tool đó.
         for (final TreeTool tool : tools) {
             Button b = new Button(tool.getTitle());
             Theme.styleSecondary(b);
             b.setMinWidth(Region.USE_PREF_SIZE);
-            // Lớp vô danh dùng biến final 'tool' của vòng lặp bên ngoài.
             b.setOnAction(new EventHandler<ActionEvent>() {
+                // Chỉ chuyển công cụ khi người dùng bấm loại cây khác loại hiện tại.
                 @Override
                 public void handle(ActionEvent event) {
                     if (tool != current) {
@@ -231,14 +265,17 @@ public class WorkspaceWindow implements StepPlayerListener {
         return row;
     }
 
-    /** Hàng “3. Nhập cây”: ô nhập, nút Ví dụ, nút Dựng cây. */
+    // Dựng hàng bước 3 gồm ô nhập cây, nút điền ví dụ và nút dựng cây.
     private Node buildInputRow() {
+        // Định dạng ô nhập giãn ngang cùng hai nút Ví dụ và Dựng cây.
         Theme.styleField(input, 420);
         HBox.setHgrow(input, Priority.ALWAYS);
         input.setMaxWidth(Double.MAX_VALUE);
         Theme.styleSecondary(exampleButton);
         Theme.stylePrimary(buildButton);
+        // handler: bộ xử lý sự kiện dùng chung cho nút Ví dụ, nút Dựng cây và phím Enter trong input.
         EventHandler<ActionEvent> handler = new EventHandler<ActionEvent>() {
+            // Bấm Ví dụ thì điền mẫu, ngược lại thì dựng cây từ ô nhập.
             @Override
             public void handle(ActionEvent event) {
                 if (event.getSource() == exampleButton) {
@@ -251,42 +288,51 @@ public class WorkspaceWindow implements StepPlayerListener {
         exampleButton.setOnAction(handler);
         buildButton.setOnAction(handler);
         input.setOnAction(handler);
+        // row: hàng ngang gồm nhãn bước 3, ô nhập input và hai nút Ví dụ, Dựng cây.
         HBox row = new HBox(8, stepLabel("3. Nhập cây"), input, exampleButton, buildButton);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
-    /** Hàng “4. Chức năng”: tiêu đề + chỗ đặt thanh công cụ của loại cây. */
+    // Dựng hàng bước 4 gồm đường kẻ ngăn cách, tiêu đề và chỗ đặt thanh công cụ.
     private Node buildFunctionRow() {
+        // rule: đường kẻ ngang mảnh 1px ngăn cách phần nhập cây với phần chức năng bước 4.
         Region rule = new Region();
         rule.setMinHeight(1);
         rule.setPrefHeight(1);
         rule.setStyle("-fx-background-color: " + Theme.css(Theme.RULE) + ";");
+        // Căn chỉnh vùng chứa thanh chức năng và gom thành cột dọc.
         functionHolder.setAlignment(Pos.CENTER_LEFT);
         functionHolder.setMinHeight(Theme.CONTROL_HEIGHT);
         return new VBox(8, rule, functionTitle, functionHolder);
     }
 
+    // Tạo nhãn đậm màu chủ đạo cho tiêu đề các bước 1, 2, 3.
     private static Label stepLabel(String text) {
+        // l: nhãn tiêu đề bước có độ rộng tối thiểu cố định để các bước thẳng hàng nhau.
         Label l = Theme.label(text, Theme.SIZE_BODY, true, Theme.FOREST);
         l.setMinWidth(96);
         return l;
     }
 
-    /** Dựng cây theo loại đang chọn; thành công thì hiện chức năng. */
+    // Dựng cây từ chuỗi đang nhập và hiện thanh chức năng nếu thành công.
     private void buildTree() {
+        // Dừng tự chạy hiện tại, gọi công cụ dựng cây rồi mở khoá mục 4 nếu đạt.
         player.pause();
+        // ok: true nếu chuỗi nhập hợp lệ và dựng cây thành công.
         boolean ok = current.build(input.getText());
         if (ok) {
             showFunctions(true);
         }
     }
 
-    /** Vùng vẽ: panel trắng chứa {@code ScrollPane} và chú thích ở góc. */
+    // Dựng vùng vẽ gồm khung cuộn chứa cây và thanh chú thích nổi ở góc dưới trái.
     private StackPane buildDrawArea() {
+        // Thiết lập nền trắng cho khung cuộn và theo dõi thay đổi độ rộng để căn giữa lại.
         scroll.setStyle("-fx-background-color: transparent; -fx-background: " + Theme.css(Theme.SURFACE) + ";"
                 + "-fx-padding: 0;");
         scroll.viewportBoundsProperty().addListener(new ChangeListener<Bounds>() {
+            // oldValue, newValue: kích thước khung nhìn ScrollPane trước và sau khi thay đổi.
             @Override
             public void changed(ObservableValue<? extends Bounds> obs, Bounds oldValue, Bounds newValue) {
                 treeView.setAvailableWidth(newValue.getWidth());
@@ -295,6 +341,7 @@ public class WorkspaceWindow implements StepPlayerListener {
                 }
             }
         });
+        // area: StackPane chồng thanh chú thích legend lên góc dưới trái của khung cuộn scroll.
         StackPane area = new StackPane(scroll, legend.getRoot());
         StackPane.setAlignment(legend.getRoot(), Pos.BOTTOM_LEFT);
         StackPane.setMargin(legend.getRoot(), new Insets(0, 0, 12, 12));
@@ -304,15 +351,18 @@ public class WorkspaceWindow implements StepPlayerListener {
         return area;
     }
 
+    // Cấu hình kích thước cố định và lề cho cột phải.
     private Node buildRight() {
+        // Đặt độ rộng cố định và lề bao quanh cột phải.
         rightColumn.setPrefWidth(Theme.RIGHT_WIDTH);
         rightColumn.setMinWidth(Theme.RIGHT_WIDTH);
         rightColumn.setPadding(new Insets(20, 20, 20, 0));
         return rightColumn;
     }
 
-    /** Cột phải: thẻ bước, giả mã (nếu loại cây dùng) và nhật ký. */
+    // Sắp xếp lại các panel ở cột phải tuỳ theo loại cây có dùng giả mã hay không.
     private void rebuildRight(TreeTool tool) {
+        // Xoá cũ, đặt thẻ bước trên cùng, thêm giả mã nếu cần và cho nhật ký giãn phần còn lại.
         rightColumn.getChildren().clear();
         rightColumn.getChildren().add(stepCard.getRoot());
         if (tool.usesPseudocode()) {

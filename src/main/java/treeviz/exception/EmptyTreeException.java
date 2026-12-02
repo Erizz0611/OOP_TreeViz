@@ -1,16 +1,11 @@
 package treeviz.exception;
 
-/**
- * Ném ra khi thao tác cần cây khác rỗng (ví dụ tìm min/max của cây rỗng).
- * <p>
- * Kỹ thuật OOP minh hoạ: ngoại lệ tự định nghĩa, kế thừa, gọi constructor lớp cha bằng {@code super(...)}.
- */
+// Ngoại lệ báo lỗi khi thao tác yêu cầu cây khác rỗng.
 public class EmptyTreeException extends TreeException {
 
-    /**
-     * @param message thông điệp tiếng Việt cho người dùng
-     */
+    // Tạo ngoại lệ cây rỗng với thông điệp mô tả lỗi.
     public EmptyTreeException(String message) {
+        // Chuyển thông điệp lên lớp cha TreeException.
         super(message);
     }
 }
