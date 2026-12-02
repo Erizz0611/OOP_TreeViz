@@ -56,34 +56,6 @@ public class GeneralTreeNode<T> extends TreeNode<T> {
         last.rightSibling = child;
     }
 
-    // Gỡ một nút khỏi danh sách con.
-    public boolean removeChild(GeneralTreeNode<T> child) {
-        // Trả về false nếu danh sách con rỗng.
-        if (leftmostChild == null) {
-            return false;
-        }
-        // Khi gỡ con đầu, chuyển đầu danh sách sang người con kế tiếp.
-        if (leftmostChild == child) {
-            leftmostChild = child.rightSibling;
-        } else {
-            // prev: nút đứng ngay trước child trong danh sách anh em để nối lại liên kết.
-            GeneralTreeNode<T> prev = leftmostChild;
-            while (prev.rightSibling != null && prev.rightSibling != child) {
-                prev = prev.rightSibling;
-            }
-            // Hết danh sách mà chưa thấy thì báo gỡ thất bại.
-            if (prev.rightSibling == null) {
-                return false;
-            }
-            // Nối nút đứng trước với nút ngay sau con cần gỡ.
-            prev.rightSibling = child.rightSibling;
-        }
-        // Xoá liên kết cha và anh em của nút vừa tách.
-        child.parent = null;
-        child.rightSibling = null;
-        return true;
-    }
-
     // Lấy danh sách con theo thứ tự trái sang phải.
     public List<GeneralTreeNode<T>> getChildren() {
         // children: danh sách kết quả; c: con trỏ duyệt từng con từ trái sang phải.

@@ -2,7 +2,6 @@ package treeviz.model;
 
 
 import treeviz.exception.DuplicateKeyException;
-import treeviz.exception.InvalidTreeStructureException;
 import treeviz.exception.KeyNotFoundException;
 import treeviz.trace.NoOpStepRecorder;
 import treeviz.trace.NodeSnapshot;
@@ -146,32 +145,6 @@ public class RedBlackTree<K extends Comparable<K>> extends BinarySearchTree<K> {
         return rb(node).getColor();
     }
 
-
-    // Tạo nút gốc có màu cho trước.
-    public BinaryNode<K> createRoot(K key, NodeColor color) {
-        // Tạo gốc theo khoá rồi gán màu yêu cầu.
-        BinaryNode<K> node = createRoot(key);
-        rb(node).setColor(color);
-        return node;
-    }
-
-    // Thêm con trái có màu chỉ định.
-    public BinaryNode<K> addLeft(BinaryNode<K> parent, K key, NodeColor color)
-            throws InvalidTreeStructureException {
-        // Gắn con trái bằng thao tác chung rồi đổi màu của con.
-        BinaryNode<K> node = addLeft(parent, key);
-        rb(node).setColor(color);
-        return node;
-    }
-
-    // Thêm con phải có màu chỉ định.
-    public BinaryNode<K> addRight(BinaryNode<K> parent, K key, NodeColor color)
-            throws InvalidTreeStructureException {
-        // Gắn con phải bằng thao tác chung rồi đổi màu của con.
-        BinaryNode<K> node = addRight(parent, key);
-        rb(node).setColor(color);
-        return node;
-    }
 
 
     // Chèn khoá và khôi phục các tính chất của cây đỏ-đen (r: bộ ghi bước).

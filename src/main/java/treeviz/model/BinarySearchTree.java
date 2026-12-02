@@ -27,9 +27,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     public static final String PSEUDO_INSERT = "BST_INSERT";
     // Mã chọn giả mã xoá khoá.
     public static final String PSEUDO_DELETE = "BST_DELETE";
-    // Mã chọn giả mã duyệt giữa.
-    public static final String PSEUDO_INORDER = "INORDER_BINARY";
-
     // Dòng giả mã kiểm tra vị trí tìm kiếm.
     private static final int S_CHECK = 2;
     // Dòng giả mã tìm tiếp bên trái.
@@ -64,8 +61,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     private static final int I_RIGHT = 9;
     // Dòng trả gốc cây con sau khi chèn.
     private static final int I_RETURN = 11;
-    // Dòng giả mã xử lý khoá cần xoá không tồn tại.
-    private static final int X_NOT_FOUND = 3;
     // Dòng tìm nút cần xoá bên trái.
     private static final int X_LEFT = 5;
     // Dòng tìm nút cần xoá bên phải.
@@ -140,12 +135,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
 
-    // Tìm khoá nhỏ nhất mà không lưu các bước.
-    public BinaryNode<K> findMin() throws EmptyTreeException {
-        // Chuyển việc tìm kiếm cho phiên bản dùng bộ ghi rỗng.
-        return findMin(NoOpStepRecorder.INSTANCE);
-    }
-
     // Tìm khoá nhỏ nhất và ghi lại đường đi (r: bộ ghi bước).
     public BinaryNode<K> findMin(StepRecorder r) throws EmptyTreeException {
         // Kiểm tra cây rồi đi từ gốc xuống nhánh ngoài cùng bên trái.
@@ -156,12 +145,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         record(r, StepType.FOUND, "Nút " + min.getLabel() + " không có con trái → khoá nhỏ nhất là "
                 + min.getLabel(), MIN_FOUND, min);
         return min;
-    }
-
-    // Tìm khoá lớn nhất mà không lưu các bước.
-    public BinaryNode<K> findMax() throws EmptyTreeException {
-        // Gọi phiên bản tìm khoá lớn nhất với bộ ghi rỗng.
-        return findMax(NoOpStepRecorder.INSTANCE);
     }
 
     // Tìm khoá lớn nhất và ghi lại đường đi (r: bộ ghi bước).
@@ -201,12 +184,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
 
-    // Tìm khoá kế cận sau mà không ghi các bước.
-    public BinaryNode<K> successor(K key) throws KeyNotFoundException {
-        // Chọn bộ ghi rỗng khi gọi phiên bản tìm kế cận sau.
-        return successor(key, NoOpStepRecorder.INSTANCE);
-    }
-
     // Tìm khoá nhỏ nhất lớn hơn khoá đang xét và ghi từng bước (r: bộ ghi bước).
     public BinaryNode<K> successor(K key, StepRecorder r) throws KeyNotFoundException {
         // x: nút đang xét (khởi đầu là nút mang khoá key, sau đó leo dần lên tổ tiên nếu không có con phải).
@@ -232,12 +209,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         }
         // Ghi kết quả, kể cả khi khoá ban đầu đã lớn nhất.
         return finishNeighbor(r, y, "Kế cận sau của " + key, key + " là khoá lớn nhất, không có kế cận sau");
-    }
-
-    // Tìm khoá kế cận trước mà không ghi các bước.
-    public BinaryNode<K> predecessor(K key) throws KeyNotFoundException {
-        // Chọn bộ ghi rỗng khi gọi phiên bản tìm kế cận trước.
-        return predecessor(key, NoOpStepRecorder.INSTANCE);
     }
 
     // Tìm khoá lớn nhất nhỏ hơn khoá đang xét và ghi từng bước (r: bộ ghi bước).
@@ -281,12 +252,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
 
-    // Chèn khoá mà không ghi các bước.
-    public BinaryNode<K> insert(K key) throws DuplicateKeyException {
-        // Gọi thao tác chèn với bộ ghi rỗng.
-        return insert(key, NoOpStepRecorder.INSTANCE);
-    }
-
     // Chèn khoá vào BST và ghi lại từng bước (r: bộ ghi bước).
     public BinaryNode<K> insert(K key, StepRecorder r) throws DuplicateKeyException {
         // Cập nhật gốc sau khi chèn rồi tăng số nút.
@@ -323,21 +288,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return nodePtr;
     }
 
-    // Chèn lần lượt nhiều khoá theo thứ tự truyền vào.
-    @SafeVarargs
-    public final void insertAll(K... keys) throws DuplicateKeyException {
-        // Dùng thao tác chèn thông thường cho từng khoá.
-        for (K key : keys) {
-            insert(key);
-        }
-    }
-
-
-    // Xoá khoá mà không ghi lại các bước.
-    public void delete(K key) throws KeyNotFoundException {
-        // Gọi thao tác xoá với bộ ghi rỗng.
-        delete(key, NoOpStepRecorder.INSTANCE);
-    }
 
     // Xoá khoá khỏi BST và ghi lại từng bước.
     public void delete(K key, StepRecorder r) throws KeyNotFoundException {
@@ -406,17 +356,6 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return t.getLeft();
     }
 
-
-    // Thu thập các khoá của BST theo thứ tự tăng dần.
-    public List<K> inorderKeys() {
-        // keys: danh sách chứa các khoá thu được theo thứ tự tăng dần.
-        List<K> keys = new ArrayList<K>();
-        for (K key : this) {
-            keys.add(key);
-        }
-        // Trả về danh sách đã thu thập.
-        return keys;
-    }
 
     // Tạo bộ duyệt giữa cho BST.
     @Override
