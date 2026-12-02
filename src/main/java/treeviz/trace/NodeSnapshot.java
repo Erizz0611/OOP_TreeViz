@@ -3,7 +3,6 @@ package treeviz.trace;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 // Ảnh chụp bất biến trạng thái của một nút tại một bước mô phỏng.
 public class NodeSnapshot {
@@ -78,48 +77,6 @@ public class NodeSnapshot {
     public boolean isNil() {
         // Trả về cờ đánh dấu NIL.
         return nil;
-    }
-
-    // Kiểm tra nút có phải nút lá khi không có con thật nào.
-    public boolean isLeaf() {
-        // childId: mã định danh của từng vị trí con trong danh sách childIds.
-        // Duyệt danh sách con; gặp bất kỳ con khác NO_NODE thì không phải lá.
-        for (int childId : childIds) {
-            if (childId != NO_NODE) {
-                return false;
-            }
-        }
-        // Không có con thật nào nên đây là nút lá.
-        return true;
-    }
-
-    // So sánh nội dung hai ảnh chụp nút dựa trên toàn bộ thuộc tính.
-    // other: đối tượng cần so sánh với ảnh chụp nút hiện tại.
-    @Override
-    public boolean equals(Object other) {
-        // Cùng tham chiếu thì chắc chắn bằng nhau.
-        if (this == other) {
-            return true;
-        }
-        // Khác kiểu hoặc null thì không bằng nhau.
-        if (other == null || getClass() != other.getClass()) {
-            return false;
-        }
-        // that: đối tượng other sau khi ép kiểu sang NodeSnapshot để so sánh từng trường.
-        NodeSnapshot that = (NodeSnapshot) other;
-        return id == that.id
-                && parentId == that.parentId
-                && nil == that.nil
-                && Objects.equals(label, that.label)
-                && Objects.equals(color, that.color)
-                && childIds.equals(that.childIds);
-    }
-
-    // Tính mã băm nhất quán với phương thức equals.
-    @Override
-    public int hashCode() {
-        // Băm tổ hợp tất cả các thuộc tính của ảnh chụp.
-        return Objects.hash(id, label, color, parentId, childIds, nil);
     }
 
     // Trả về chuỗi mô tả ngắn gồm id và nhãn nút.

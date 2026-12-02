@@ -55,29 +55,10 @@ public class TreeSnapshot extends Snapshot {
         return new ArrayList<Integer>(nodes.keySet());
     }
 
-    // Đếm tổng số nút trong ảnh chụp kể cả nút NIL nếu có.
-    public int size() {
-        // Trả về số phần tử của bảng nút.
-        return nodes.size();
-    }
-
     // Kiểm tra ảnh chụp cây có đang rỗng hay không.
     public boolean isEmpty() {
         // Trả về true khi bảng nút không có phần tử nào.
         return nodes.isEmpty();
-    }
-
-    // Tìm id của nút thực đầu tiên khớp nhãn cho trước.
-    public int findIdByLabel(String label) {
-        // node: từng ảnh chụp nút đang xét trong bảng nodes.
-        // Duyệt tuần tự các nút, bỏ qua nút NIL rồi so sánh nhãn.
-        for (NodeSnapshot node : nodes.values()) {
-            if (!node.isNil() && node.getLabel().equals(label)) {
-                return node.getId();
-            }
-        }
-        // Không có nút nào khớp nhãn thì trả về NO_NODE.
-        return NodeSnapshot.NO_NODE;
     }
 
     // Tạo chuỗi mô tả ngắn loại cây, số lượng nút và nhãn gốc.
