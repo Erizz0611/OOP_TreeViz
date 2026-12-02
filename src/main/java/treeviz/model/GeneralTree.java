@@ -18,12 +18,6 @@ public class GeneralTree<T> extends AbstractTree<T> {
         root = null;
     }
 
-    // Dựng cây thường có một nút gốc.
-    public GeneralTree(T rootLabel) {
-        // Dùng nhãn được truyền vào để tạo gốc.
-        setRoot(rootLabel);
-    }
-
     // Lấy gốc cây thường.
     public GeneralTreeNode<T> getRoot() {
         // Trả về nút gốc hiện tại.
@@ -59,26 +53,6 @@ public class GeneralTree<T> extends AbstractTree<T> {
         return findById(root, id);
     }
 
-    // Kiểm tra nút được truyền vào có phải gốc cây.
-    public boolean isRoot(GeneralTreeNode<T> node) {
-        // So sánh trực tiếp với liên kết gốc.
-        return node == root;
-    }
-
-    // Tính độ sâu của nút, quy ước gốc có độ sâu 1.
-    public int getDepth(GeneralTreeNode<T> node) {
-        // depth: bộ đếm độ sâu (gốc = 1); p: con trỏ đi ngược lên từng nút cha.
-        int depth = 1;
-        GeneralTreeNode<T> p = node.getParent();
-        // Mỗi lần đi lên một cha, tăng độ sâu thêm 1.
-        while (p != null) {
-            depth++;
-            p = p.getParent();
-        }
-        // Trả về số mức đã đếm.
-        return depth;
-    }
-
     // Tính chiều cao của cây con có gốc tại nút đã cho.
     public int getHeight(GeneralTreeNode<T> node) {
         // maxChild: chiều cao lớn nhất trong các cây con; c: con trỏ duyệt từng con từ trái sang phải.
@@ -102,14 +76,6 @@ public class GeneralTree<T> extends AbstractTree<T> {
         }
         // Tính chiều cao từ gốc nếu cây có nút.
         return getHeight(root);
-    }
-
-    // Xoá toàn bộ cây thường.
-    @Override
-    public void clear() {
-        // Bỏ gốc và đặt lại số nút.
-        root = null;
-        setSize(0);
     }
 
     // Thu thập bản chụp cho toàn bộ cây thường.

@@ -41,12 +41,6 @@ public abstract class TreeNode<T> {
     // Yêu cầu từng loại nút xác định điều kiện nút lá.
     public abstract boolean isLeaf();
 
-    // Đặt lại bộ đếm mã nút.
-    public static void resetIdCounter() {
-        // Bắt đầu cấp mã từ 1 cho các nút tạo sau.
-        nextId = 1;
-    }
-
     // Chuyển nhãn nút thành chuỗi để hiển thị.
     @Override
     public String toString() {

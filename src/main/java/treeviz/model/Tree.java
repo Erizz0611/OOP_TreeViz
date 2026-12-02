@@ -14,9 +14,6 @@ public interface Tree<T> {
     // Tính chiều cao của cây theo số nút trên đường dài nhất từ gốc.
     int height();
 
-    // Xoá toàn bộ nút của cây.
-    void clear();
-
     // Chụp trạng thái hiện tại để giao diện vẽ lại cây.
     TreeSnapshot snapshot();
 }

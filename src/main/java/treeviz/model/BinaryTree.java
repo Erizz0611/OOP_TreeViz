@@ -104,14 +104,6 @@ public class BinaryTree<T> extends AbstractTree<T> {
         return getHeight(root);
     }
 
-    // Xoá toàn bộ cây.
-    @Override
-    public void clear() {
-        // Bỏ gốc và đặt số nút về 0.
-        root = null;
-        setSize(0);
-    }
-
     // Thu thập bản chụp của các nút trong toàn cây.
     @Override
     protected void collectNodes(Map<Integer, NodeSnapshot> nodes) {

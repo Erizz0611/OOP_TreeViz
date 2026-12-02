@@ -60,17 +60,6 @@ public class RBNode<K> extends BinaryNode<K> {
         }
     }
 
-    // Đảo giữa màu đỏ và màu đen.
-    void flipColor() {
-        // Nút đỏ chuyển thành đen.
-        if (isRed()) {
-            setColor(NodeColor.BLACK);
-        } else {
-            // Nút đen thường chuyển thành đỏ, còn NIL vẫn đen.
-            setColor(NodeColor.RED);
-        }
-    }
-
     // Kiểm tra con trái có phải nút thật.
     @Override
     public boolean hasLeft() {
