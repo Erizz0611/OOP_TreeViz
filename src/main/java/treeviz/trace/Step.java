@@ -7,37 +7,30 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Một bước mô phỏng (bất biến): loại bước, thông điệp tiếng Việt, số dòng giả mã đang chạy,
- * các nút được tô sáng, ảnh chụp dữ liệu và dãy kết quả tích luỹ tới thời điểm đó.
- * <p>
- * Kỹ thuật OOP minh hoạ: constructor nạp chồng, gọi constructor khác bằng {@code this(...)},
- * đối tượng bất biến, kết hợp với {@link Snapshot}.
- */
+// Bước mô phỏng bất biến lưu trạng thái cây, thông điệp và dòng giả mã.
 public class Step {
 
-    /** Số dòng giả mã khi bước không gắn với dòng nào. */
+    // Hằng đánh dấu bước không gắn với dòng giả mã nào.
     public static final int NO_LINE = 0;
 
+    // Loại hành động của bước mô phỏng.
     private final StepType type;
+    // Thông điệp giải thích bước đang diễn ra.
     private final String message;
+    // Số thứ tự dòng giả mã đang chạy (từ 1) hoặc NO_LINE.
     private final int pseudoLine;
+    // Tập chỉ đọc chứa id các nút cần tô sáng.
     private final Set<Integer> highlightIds;
+    // Ảnh chụp trạng thái dữ liệu tại bước này.
     private final Snapshot snapshot;
+    // Danh sách chỉ đọc chứa kết quả tích luỹ tới bước này.
     private final List<String> output;
 
-    /**
-     * Constructor đầy đủ; mọi constructor khác đều gọi về đây.
-     *
-     * @param type         loại bước
-     * @param message      thông điệp tiếng Việt
-     * @param pseudoLine   dòng giả mã đang chạy (đánh số từ 1), {@link #NO_LINE} nếu không có
-     * @param highlightIds id các nút cần tô sáng
-     * @param snapshot     ảnh chụp dữ liệu (có thể {@code null})
-     * @param output       dãy kết quả tích luỹ (ví dụ thứ tự duyệt)
-     */
+    // Tạo bước mô phỏng đầy đủ mọi thông tin và khoá các tập hợp chỉ đọc.
+    // pseudoLine: số dòng giả mã đang chạy (NO_LINE nếu không gắn); highlightIds: tập id nút tô sáng; output: kết quả tích luỹ.
     public Step(StepType type, String message, int pseudoLine, Collection<Integer> highlightIds,
                 Snapshot snapshot, List<String> output) {
+        // Gán thông tin cơ bản và sao chép phòng thủ tập tô sáng, danh sách kết quả.
         this.type = type;
         this.message = message;
         this.pseudoLine = pseudoLine;
@@ -46,50 +39,65 @@ public class Step {
         this.output = Collections.unmodifiableList(new ArrayList<String>(output));
     }
 
-    /** Bước có tô sáng nhưng chưa có dãy kết quả. */
+    // Tạo bước có tô sáng nút nhưng chưa có dãy kết quả đầu ra.
     public Step(StepType type, String message, int pseudoLine, Collection<Integer> highlightIds,
                 Snapshot snapshot) {
+        // Uỷ quyền cho constructor đầy đủ với danh sách kết quả rỗng.
         this(type, message, pseudoLine, highlightIds, snapshot, new ArrayList<String>());
     }
 
-    /** Bước không tô sáng nút nào. */
+    // Tạo bước có ảnh chụp nhưng không tô sáng nút nào.
     public Step(StepType type, String message, int pseudoLine, Snapshot snapshot) {
+        // Uỷ quyền với tập id tô sáng rỗng.
         this(type, message, pseudoLine, new ArrayList<Integer>(), snapshot);
     }
 
-    /** Bước chỉ có thông điệp (không ảnh chụp, không dòng giả mã). */
+    // Tạo bước chỉ chứa loại và thông điệp, không kèm dòng giả mã hay ảnh chụp.
     public Step(StepType type, String message) {
+        // Uỷ quyền với dòng giả mã NO_LINE và ảnh chụp null.
         this(type, message, NO_LINE, null);
     }
 
+    // Lấy loại hành động của bước.
     public StepType getType() {
+        // Trả về loại bước đã lưu.
         return type;
     }
 
+    // Lấy thông điệp mô tả của bước.
     public String getMessage() {
+        // Trả về chuỗi thông điệp.
         return message;
     }
 
+    // Lấy số dòng giả mã tương ứng với bước.
     public int getPseudoLine() {
+        // Trả về số dòng giả mã hoặc NO_LINE.
         return pseudoLine;
     }
 
-    /** @return tập id được tô sáng (chỉ đọc) */
+    // Lấy tập id các nút cần tô sáng ở dạng chỉ đọc.
     public Set<Integer> getHighlightIds() {
+        // Trả về tập id tô sáng bất biến.
         return highlightIds;
     }
 
+    // Lấy ảnh chụp dữ liệu gắn với bước.
     public Snapshot getSnapshot() {
+        // Trả về ảnh chụp hoặc null nếu không có.
         return snapshot;
     }
 
-    /** @return dãy kết quả tích luỹ (chỉ đọc) */
+    // Lấy danh sách kết quả tích luỹ ở dạng chỉ đọc.
     public List<String> getOutput() {
+        // Trả về danh sách kết quả bất biến.
         return output;
     }
 
+    // Trả về chuỗi tóm tắt gồm loại bước và thông điệp.
     @Override
     public String toString() {
+        // Ghép tên loại bước và nội dung thông điệp.
         return type + ": " + message;
     }
 }

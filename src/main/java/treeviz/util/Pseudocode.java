@@ -3,9 +3,7 @@ package treeviz.util;
 import java.util.HashMap;
 import java.util.Map;
 
-// Lưu giả mã của các thao tác được mô phỏng. Mỗi mảng chứa từng dòng nguyên văn,
-// giữ nguyên thụt lề để số dòng được ghi lại trỏ đúng vào giả mã. Dòng đầu là dòng 1.
-// Tra cứu bằng khóa viết hoa, ví dụ BST_INSERT.
+// Kho giả mã các thuật toán cây, tra cứu theo khoá viết hoa.
 public final class Pseudocode {
 
     // ===================== Duyệt cây tổng quát =====================
@@ -280,8 +278,9 @@ public final class Pseudocode {
     // Bảng tra khóa đến giả mã, được điền một lần khi lớp khởi tạo.
     private static final Map<String, String[]> TABLE = new HashMap<String, String[]>();
 
-    // Khối khởi tạo static: chạy một lần khi lớp được dùng lần đầu.
+    // Nạp toàn bộ giả mã vào bảng tra khi lớp khởi tạo lần đầu.
     static {
+        // Đăng ký từng mảng giả mã theo khoá tương ứng.
         TABLE.put("PREORDER_GENERAL", PREORDER_GENERAL);
         TABLE.put("POSTORDER_GENERAL", POSTORDER_GENERAL);
         TABLE.put("INORDER_GENERAL", INORDER_GENERAL);
@@ -300,22 +299,24 @@ public final class Pseudocode {
         TABLE.put("RB_DELETE", RB_DELETE);
     }
 
+    // Chặn khởi tạo đối tượng vì chỉ dùng các phương thức tĩnh.
     private Pseudocode() {
-        // Lớp tiện ích: không cho tạo đối tượng.
     }
 
-    // Tra cứu giả mã theo khóa viết hoa, ví dụ BST_SEARCH.
-    // Trả về bản sao để thay đổi mảng không ảnh hưởng dữ liệu gốc.
+    // Tra cứu bản sao mảng dòng giả mã theo khoá viết hoa.
     public static String[] get(String key) {
+        // Lấy mảng giả mã theo khoá và báo lỗi nếu không tồn tại.
         String[] lines = TABLE.get(key);
         if (lines == null) {
             throw new IllegalArgumentException("Không có giả mã với khoá: " + key);
         }
+        // Trả về bản sao để bên ngoài không sửa được dữ liệu gốc.
         return lines.clone();
     }
 
-    // Kiểm tra khóa có giả mã tương ứng hay không.
+    // Kiểm tra khoá có tồn tại trong bảng giả mã hay không.
     public static boolean contains(String key) {
+        // Trả về true nếu khoá khác null và có trong bảng tra.
         return key != null && TABLE.containsKey(key);
     }
 

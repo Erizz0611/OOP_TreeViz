@@ -11,21 +11,17 @@ import treeviz.model.BinarySearchTree;
 import treeviz.model.RedBlackTree;
 import treeviz.util.TreeExamples;
 
-/**
- * Bộ công cụ cho <b>cây đỏ‑đen</b>: giống cây nhị phân tìm kiếm (nhập dãy khoá, chèn lần lượt theo đúng thứ
- * tự), nhưng mỗi lần chèn/xoá có thêm bước sửa màu và phép xoay; thêm nút “Kiểm tra tính chất” và ô “Hiện
- * nút NIL”.
- * <p>
- * Kỹ thuật OOP minh hoạ: kế thừa nhiều tầng, ghi đè Factory Method ({@link #createTree()} trả về
- * {@link RedBlackTree} – upcasting về {@link BinarySearchTree}), ghi đè hook ({@link #extraControls()},
- * {@link #performExtra(Object)}), gọi {@code super.onActivated()}.
- */
+// Công cụ trực quan hoá các thao tác trên cây đỏ-đen.
 public class RedBlackTool extends SearchTreeTool {
 
+    // Nút kiểm tra năm tính chất cây đỏ-đen.
     private Button validateButton;
+    // Ô chọn bật hoặc tắt hiển thị các nút NIL.
     private CheckBox nilBox;
 
+    // Tạo công cụ cây đỏ-đen với tiêu đề, mô tả và hướng dẫn nhập.
     public RedBlackTool(StepPlayer player, TreeCanvasView canvas) {
+        // Gọi constructor lớp cha với thông tin hiển thị của cây đỏ-đen.
         super("Cây đỏ‑đen",
                 "Cây nhị phân tìm kiếm tự cân bằng: mỗi nút đỏ hoặc đen, gốc và NIL đen, nút đỏ không có con đỏ, "
                         + "mọi đường từ một nút xuống NIL có cùng số nút đen.",
@@ -34,68 +30,86 @@ public class RedBlackTool extends SearchTreeTool {
                 player, canvas);
     }
 
-    /** @return dãy {@code n} khoá ví dụ (có đoạn tăng dần để thấy phép xoay) */
+    // Trả về dãy n khoá ví dụ cho cây đỏ-đen.
     @Override
     public String getExample(int n) {
+        // Sinh dãy khoá mẫu từ TreeExamples.
         return TreeExamples.redBlackKeys(n);
     }
 
+    // Tạo thực thể cây đỏ-đen mới cho công cụ tìm kiếm.
     @Override
     protected BinarySearchTree<Integer> createTree() {
-        // Upcasting: cây đỏ‑đen là một cây nhị phân tìm kiếm.
+        // Trả về RedBlackTree dưới kiểu lớp cha BinarySearchTree.
         return new RedBlackTree<Integer>();
     }
 
+    // Trả về khoá giả mã cho phép chèn cây đỏ-đen.
     @Override
     protected String insertPseudocode() {
+        // Dùng hằng khoá giả mã chèn của RedBlackTree.
         return RedBlackTree.PSEUDO_RB_INSERT;
     }
 
+    // Trả về khoá giả mã cho phép xoá cây đỏ-đen.
     @Override
     protected String deletePseudocode() {
+        // Dùng hằng khoá giả mã xoá của RedBlackTree.
         return RedBlackTree.PSEUDO_RB_DELETE;
     }
 
+    // Tạo thêm nút kiểm tra tính chất và ô chọn hiện nút NIL.
     @Override
     protected List<Node> extraControls() {
+        // Khởi tạo nút kiểm tra và hộp kiểm hiện nút NIL.
         validateButton = button("Kiểm tra tính chất", false);
         nilBox = new CheckBox("Hiện nút NIL");
         nilBox.setFont(Theme.font(Theme.SIZE_BODY));
         nilBox.setTextFill(Theme.INK);
         nilBox.setOnAction(getActionHandler());
+        // list: danh sách các điều khiển riêng của cây đỏ-đen trả về cho thanh công cụ.
         List<Node> list = new ArrayList<Node>();
         list.add(validateButton);
         list.add(nilBox);
         return list;
     }
 
+    // Xử lý sự kiện từ nút kiểm tra tính chất và ô chọn nút NIL.
+    // source: nút bấm hoặc ô kiểm vừa phát sinh sự kiện.
     @Override
     protected void performExtra(Object source) {
+        // Nhánh kiểm tra tính chất cây đỏ-đen.
         if (source == validateButton) {
             validate();
         } else if (source == nilBox) {
+            // Nhánh bật/tắt hiển thị các nút NIL trên vùng vẽ.
             getCanvas().setShowNil(nilBox.isSelected());
         }
     }
 
+    // Thiết lập thanh chú thích theo bảng màu riêng của cây đỏ-đen.
     @Override
     public void setupLegend(LegendBar legend) {
+        // Chuyển thanh chú thích sang chế độ nút đỏ, nút đen, đang xét.
         legend.setRedBlack();
     }
 
+    // Đồng bộ trạng thái hiện nút NIL khi công cụ được kích hoạt.
     @Override
     public void onActivated() {
+        // Thực hiện kích hoạt lớp cha rồi áp dụng trạng thái hộp kiểm NIL.
         super.onActivated();
         if (nilBox != null) {
             getCanvas().setShowNil(nilBox.isSelected());
         }
     }
 
-    /** Chạy bộ kiểm tra 5 tính chất và báo kết quả bằng hộp thoại. */
+    // Kiểm tra năm tính chất cây đỏ-đen và hiện kết quả trong hộp thoại.
     private void validate() {
-        // Ép kiểu xuống (downcasting): cây tạo bởi createTree() của lớp này chắc chắn là RedBlackTree.
+        // tree: cây hiện tại ép về RedBlackTree; problems: danh sách lỗi vi phạm tính chất (rỗng nếu hợp lệ).
         RedBlackTree<Integer> tree = (RedBlackTree<Integer>) getTree();
         List<String> problems = RedBlackValidator.validate(tree);
+        // sb: bộ ghép chuỗi tạo nội dung thông báo chi tiết; p: từng lỗi vi phạm trong problems.
         StringBuilder sb = new StringBuilder();
         if (problems.isEmpty()) {
             sb.append("Cây thoả cả 5 tính chất và tính chất cây nhị phân tìm kiếm.\n");
@@ -105,6 +119,7 @@ public class RedBlackTool extends SearchTreeTool {
                 sb.append("• ").append(p).append('\n');
             }
         }
+        // Bổ sung chiều cao đen, số nút, chiều cao rồi mở hộp thoại thông tin.
         sb.append("Chiều cao đen của gốc: ").append(RedBlackValidator.blackHeight(tree)).append(".\n");
         sb.append("Số nút: ").append(tree.size()).append(", chiều cao: ").append(tree.height()).append('.');
         showInfo(problems.isEmpty() ? "Cây đỏ‑đen hợp lệ" : "Cây đỏ‑đen không hợp lệ", sb.toString());

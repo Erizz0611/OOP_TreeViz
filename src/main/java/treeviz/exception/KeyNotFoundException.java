@@ -1,16 +1,11 @@
 package treeviz.exception;
 
-/**
- * Ném ra khi thao tác cần một khoá/nhãn có trong cây nhưng không tìm thấy (xoá, tìm kế cận, thêm con…).
- * <p>
- * Kỹ thuật OOP minh hoạ: ngoại lệ tự định nghĩa, kế thừa, gọi constructor lớp cha bằng {@code super(...)}.
- */
+// Ngoại lệ báo lỗi khi không tìm thấy khoá hoặc nhãn trong cây.
 public class KeyNotFoundException extends TreeException {
 
-    /**
-     * @param message thông điệp tiếng Việt cho người dùng
-     */
+    // Tạo ngoại lệ không tìm thấy khoá với thông điệp mô tả lỗi.
     public KeyNotFoundException(String message) {
+        // Chuyển thông điệp lên lớp cha TreeException.
         super(message);
     }
 }

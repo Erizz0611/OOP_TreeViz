@@ -54,6 +54,7 @@ public class BinaryNode<T> extends TreeNode<T> {
     }
 
     // Gắn con trái và cập nhật liên kết ngược về cha.
+    // child: nút con mới sẽ gắn bên trái (có thể là null để gỡ con).
     void setLeft(BinaryNode<T> child) {
         // Thay liên kết bên trái, kể cả khi cần gỡ con.
         left = child;
@@ -64,6 +65,7 @@ public class BinaryNode<T> extends TreeNode<T> {
     }
 
     // Gắn con phải và cập nhật liên kết ngược về cha.
+    // child: nút con mới sẽ gắn bên phải (có thể là null để gỡ con).
     void setRight(BinaryNode<T> child) {
         // Thay liên kết bên phải, kể cả khi cần gỡ con.
         right = child;

@@ -1,28 +1,17 @@
 package treeviz.exception;
 
-/**
- * Lớp gốc của mọi ngoại lệ trong TreeViz.
- * <p>
- * Là ngoại lệ <b>được kiểm tra</b> (checked, vì kế thừa {@link Exception} chứ không phải
- * {@link RuntimeException}): phương thức nào có thể ném nó phải khai báo {@code throws},
- * và nơi gọi buộc phải bắt ({@code try/catch}) hoặc ném tiếp.
- * <p>
- * Kỹ thuật OOP minh hoạ: ngoại lệ tự định nghĩa, kế thừa, {@code super(...)}, chuỗi ngoại lệ (cause).
- */
+// Ngoại lệ checked gốc cho mọi lỗi nghiệp vụ trong TreeViz.
 public class TreeException extends Exception {
 
-    /**
-     * @param message thông điệp tiếng Việt cho người dùng
-     */
+    // Tạo ngoại lệ với thông điệp mô tả lỗi.
     public TreeException(String message) {
+        // Chuyển thông điệp lên lớp cha Exception.
         super(message);
     }
 
-    /**
-     * @param message thông điệp tiếng Việt cho người dùng
-     * @param cause   ngoại lệ gốc gây ra lỗi này (giữ lại để biết nguyên nhân sâu xa)
-     */
+    // Tạo ngoại lệ với thông điệp và ngoại lệ nguyên nhân gốc.
     public TreeException(String message, Throwable cause) {
+        // Chuyển thông điệp và nguyên nhân gốc lên lớp cha Exception.
         super(message, cause);
     }
 }

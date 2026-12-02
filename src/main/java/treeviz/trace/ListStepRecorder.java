@@ -4,44 +4,42 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Bộ ghi bước lưu mọi bước vào một {@code ArrayList}, sau đó đóng gói thành
- * {@link AlgorithmTrace} để giao diện phát lại.
- * <p>
- * Kỹ thuật OOP minh hoạ: thực thi giao diện ({@code implements}), ghi đè, hợp thành (chứa danh sách).
- */
+// Bộ ghi bước lưu toàn bộ tiến trình thuật toán vào danh sách để phát lại.
 public class ListStepRecorder implements StepRecorder {
 
+    // Danh sách lưu các bước theo đúng thứ tự ghi nhận.
     private final List<Step> steps = new ArrayList<Step>();
 
+    // Thêm một bước mô phỏng mới vào cuối danh sách.
+    // step: bước mô phỏng vừa được thuật toán tạo ra.
     @Override
     public void record(Step step) {
+        // Lưu bước vừa nhận vào bộ nhớ đệm.
         steps.add(step);
     }
 
-    /** @return các bước đã ghi (chỉ đọc) */
+    // Lấy danh sách các bước đã ghi ở dạng chỉ đọc.
     public List<Step> getSteps() {
+        // Bọc danh sách để ngăn bên ngoài thay đổi trực tiếp.
         return Collections.unmodifiableList(steps);
     }
 
-    /** @return số bước đã ghi */
+    // Đếm số lượng bước hiện đã ghi nhận.
     public int size() {
+        // Trả về kích thước danh sách bước.
         return steps.size();
     }
 
-    /** Xoá hết các bước đã ghi để dùng lại bộ ghi. */
+    // Xoá toàn bộ bước đã ghi để tái sử dụng bộ ghi.
     public void clear() {
+        // Làm rỗng danh sách bước hiện tại.
         steps.clear();
     }
 
-    /**
-     * Đóng gói các bước đã ghi thành một lần chạy thuật toán.
-     *
-     * @param title         tên lần chạy (ví dụ "Chèn 32")
-     * @param pseudocodeKey khoá tra giả mã tương ứng
-     * @return đối tượng {@link AlgorithmTrace} mới (chứa bản sao danh sách bước)
-     */
+    // Đóng gói các bước đã ghi thành đối tượng AlgorithmTrace bất biến.
+    // title: tiêu đề hiển thị của lần chạy; pseudocodeKey: khoá tra giả mã tương ứng.
     public AlgorithmTrace toTrace(String title, String pseudocodeKey) {
+        // Khởi tạo đối tượng kết quả chứa bản sao danh sách bước.
         return new AlgorithmTrace(title, pseudocodeKey, steps);
     }
 }

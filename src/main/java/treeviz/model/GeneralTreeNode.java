@@ -47,7 +47,7 @@ public class GeneralTreeNode<T> extends TreeNode<T> {
             leftmostChild = child;
             return;
         }
-        // Đi sang phải cho tới người con cuối cùng.
+        // last: con trỏ duyệt từ con đầu sang phải để tìm người con cuối cùng.
         GeneralTreeNode<T> last = leftmostChild;
         while (last.rightSibling != null) {
             last = last.rightSibling;
@@ -66,7 +66,7 @@ public class GeneralTreeNode<T> extends TreeNode<T> {
         if (leftmostChild == child) {
             leftmostChild = child.rightSibling;
         } else {
-            // Với con khác, tìm nút đứng ngay trước con cần gỡ.
+            // prev: nút đứng ngay trước child trong danh sách anh em để nối lại liên kết.
             GeneralTreeNode<T> prev = leftmostChild;
             while (prev.rightSibling != null && prev.rightSibling != child) {
                 prev = prev.rightSibling;
@@ -86,7 +86,7 @@ public class GeneralTreeNode<T> extends TreeNode<T> {
 
     // Lấy danh sách con theo thứ tự trái sang phải.
     public List<GeneralTreeNode<T>> getChildren() {
-        // Chuẩn bị danh sách mới và bắt đầu ở con đầu tiên.
+        // children: danh sách kết quả; c: con trỏ duyệt từng con từ trái sang phải.
         List<GeneralTreeNode<T>> children = new ArrayList<GeneralTreeNode<T>>();
         GeneralTreeNode<T> c = leftmostChild;
         // Lần theo các liên kết anh em để thêm từng con.

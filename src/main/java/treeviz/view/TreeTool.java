@@ -26,276 +26,239 @@ import treeviz.trace.Step;
 import treeviz.trace.StepType;
 import treeviz.util.TreeTextParser;
 
-/**
- * Lớp cha của 4 “công cụ” theo loại cây (cây thường, cây nhị phân, cây nhị phân tìm kiếm, cây đỏ‑đen). Mỗi
- * công cụ giữ cây người dùng vừa dựng, tự dựng thanh chức năng riêng, chạy thuật toán với một
- * {@link ListStepRecorder} rồi đưa dãy bước cho {@link StepPlayer} phát lại. {@link WorkspaceWindow} chỉ làm
- * việc với kiểu {@code TreeTool} (đa hình).
- * <p>
- * Mọi nút bấm của công cụ dùng chung <b>một</b> bộ xử lý sự kiện: bộ xử lý hỏi {@code event.getSource()} để
- * biết nút nào được bấm rồi gọi {@link #perform(Object)} trong khối {@code try/catch/finally} – lỗi nhập liệu
- * hay lỗi thuật toán (ngoại lệ tự định nghĩa ném lên từ {@code TreeTextParser}, cây…) đều được bắt ở đây và hiện
- * bằng hộp thoại {@link Alert} tiếng Việt.
- * <p>
- * Kỹ thuật OOP minh hoạ: lớp trừu tượng, phương thức trừu tượng, phương thức {@code final} khung (Template
- * Method: {@link #getToolbar()} → {@link #buildToolbar()}, {@link #build(String)} → {@link #buildTree(String)}),
- * kết tập ({@link StepPlayer}, {@link TreeCanvasView}), {@code protected}, nhiều khối {@code catch} +
- * {@code finally}, ủy nhiệm ngoại lệ bằng {@code throws}, lớp vô danh {@code EventHandler<ActionEvent>}, đa hình
- * với {@code List<TreeTraversal>}, chồng phương thức ({@code runTraversal}).
- */
+// Lớp trừu tượng khung cho các bộ công cụ thao tác theo từng loại cây.
 public abstract class TreeTool {
 
-    /** Số nút ít nhất của cây nhập vào. */
+    // Số nút tối thiểu cho phép nhập.
     public static final int MIN_NODES = 1;
-    /** Số nút nhiều nhất của cây nhập vào (để hình rõ, dễ theo dõi). */
+    // Số nút tối đa cho phép nhập để hình vẽ rõ ràng.
     public static final int MAX_NODES = 10;
 
+    // Tên loại cây hiển thị trên giao diện.
     private final String title;
+    // Câu mô tả ngắn về loại cây.
     private final String description;
+    // Gợi ý cú pháp nhập cây.
     private final String inputHint;
+    // Bộ phát lại dãy bước dùng chung.
     private final StepPlayer player;
+    // Vùng vẽ cây dùng chung.
     private final TreeCanvasView canvas;
-    /** Số nút người dùng đã chọn (1–10); cây nhập vào phải có đúng chừng ấy nút. */
+    // Số nút yêu cầu cho cây nhập vào.
     private int nodeCount = MAX_NODES;
-    /** Thanh chức năng dựng một lần, lần sau dùng lại. */
+    // Thanh chức năng riêng được dựng một lần và tái sử dụng.
     private Node toolbar;
-    /** Ba cách duyệt dùng chung cho mọi loại cây (thứ tự trước, giữa, sau). */
+    // Danh sách ba thuật toán duyệt trước, giữa, sau dùng chung.
     private final List<TreeTraversal> traversals = new ArrayList<TreeTraversal>();
 
-    /** Một bộ xử lý dùng chung cho mọi nút bấm/ô nhập của công cụ. */
+    // Bộ xử lý sự kiện dùng chung cho mọi nút bấm và ô nhập của công cụ.
     private final EventHandler<ActionEvent> actionHandler = new EventHandler<ActionEvent>() {
+        // Chuyển điều khiển phát sinh sự kiện cho runAction xử lý an toàn.
         @Override
         public void handle(ActionEvent event) {
             runAction(event.getSource());
         }
     };
 
-    /**
-     * @param title       tên loại cây (hiện trên nút chọn loại và tiêu đề thanh chức năng)
-     * @param description một câu mô tả loại cây
-     * @param inputHint   gợi ý cú pháp nhập
-     * @param player      bộ phát lại dùng chung
-     * @param canvas      vùng vẽ cây dùng chung
-     */
+    // Khởi tạo thông tin mô tả, bộ phát, vùng vẽ và ba thuật toán duyệt.
     protected TreeTool(String title, String description, String inputHint, StepPlayer player,
                        TreeCanvasView canvas) {
+        // Gán các thuộc tính cơ bản của công cụ.
         this.title = title;
         this.description = description;
         this.inputHint = inputHint;
         this.player = player;
         this.canvas = canvas;
-        // Upcasting: ba lớp duyệt khác nhau cùng nằm trong danh sách kiểu giao diện TreeTraversal.
+        // Đăng ký ba thuật toán duyệt theo thứ tự trước, giữa, sau.
         traversals.add(new PreorderTraversal());
         traversals.add(new InorderTraversal());
         traversals.add(new PostorderTraversal());
     }
 
+    // Trả về tên loại cây.
     public String getTitle() {
+        // Trả về tiêu đề đã lưu.
         return title;
     }
 
+    // Trả về mô tả ngắn của loại cây.
     public String getDescription() {
+        // Trả về chuỗi mô tả.
         return description;
     }
 
-    /** @return gợi ý cú pháp nhập cây của loại này */
+    // Trả về gợi ý cú pháp nhập cây.
     public String getInputHint() {
+        // Trả về chuỗi gợi ý nhập.
         return inputHint;
     }
 
-    /**
-     * Sinh một ví dụ có đúng {@code n} nút để điền vào ô nhập (lớp con gọi {@code util.TreeExamples}).
-     *
-     * @param n số nút (1–10)
-     * @return chuỗi ví dụ
-     */
+    // Sinh chuỗi ví dụ có đúng n nút phù hợp với loại cây.
     public abstract String getExample(int n);
 
-    /**
-     * Đặt số nút mà cây nhập vào phải có (kẹp vào khoảng {@link #MIN_NODES}..{@link #MAX_NODES}).
-     *
-     * @param nodeCount số nút
-     */
+    // Cập nhật số nút bắt buộc của cây, kẹp trong khoảng hợp lệ.
     public void setNodeCount(int nodeCount) {
+        // Giới hạn giá trị trong đoạn [MIN_NODES, MAX_NODES].
         this.nodeCount = Math.max(MIN_NODES, Math.min(MAX_NODES, nodeCount));
     }
 
-    /** Bộ phát lại – chỉ lớp con dùng. */
+    // Trả về bộ phát bước dùng chung cho lớp con.
     protected StepPlayer getPlayer() {
+        // Trả về tham chiếu StepPlayer.
         return player;
     }
 
-    /** Vùng vẽ cây – lớp con dùng để bật nhãn mức, ô NIL. */
+    // Trả về vùng vẽ cây dùng chung cho lớp con.
     protected TreeCanvasView getCanvas() {
+        // Trả về tham chiếu TreeCanvasView.
         return canvas;
     }
 
-    // ===================== Phần lớp con phải cài =====================
-
-    /**
-     * Đọc chuỗi nhập, dựng cây mới và hiện lên vùng vẽ (cây cũ bị thay).
-     *
-     * @param text chuỗi người dùng nhập
-     * @throws TreeException nếu sai cú pháp, trùng khoá hoặc số nút khác số đã chọn
-     */
+    // Phân tích chuỗi nhập và dựng cây mới lên vùng vẽ.
     protected abstract void buildTree(String text) throws TreeException;
 
-    /** Bỏ cây hiện tại (khi người dùng đổi loại cây). */
+    // Xoá cây hiện tại khi chuyển loại cây hoặc đặt lại.
     public abstract void clearTree();
 
-    /** Dựng thanh chức năng riêng (ô nhập, các nút thao tác). Chỉ gọi một lần. */
+    // Dựng thanh công cụ chức năng riêng cho từng loại cây.
     protected abstract Node buildToolbar();
 
-    /**
-     * Thực hiện thao tác ứng với điều khiển {@code source} vừa được bấm.
-     *
-     * @param source nút bấm/ô nhập/ô chọn phát ra sự kiện
-     * @throws TreeException khi dữ liệu nhập sai hoặc thao tác không hợp lệ
-     */
+    // Thực thi thao tác tương ứng với điều khiển vừa kích hoạt.
     protected abstract void perform(Object source) throws TreeException;
 
-    // ===================== Điểm móc: lớp con ghi đè khi cần =====================
-
-    /** @return {@code true} nếu loại cây này hiện panel giả mã */
+    // Cho biết loại cây này có hiển thị panel giả mã không.
     public boolean usesPseudocode() {
+        // Mặc định bật panel giả mã.
         return true;
     }
 
-    /** @return tiêu đề dải kết quả dưới vùng vẽ */
+    // Trả về tiêu đề hiển thị trên dải kết quả.
     public String getResultTitle() {
+        // Dùng tiêu đề mặc định "Kết quả".
         return "Kết quả";
     }
 
-    /** Hiện chú thích phù hợp; mặc định 4 trạng thái chưa xét/đã đi qua/đang xét/đã thăm. */
+    // Thiết lập thanh chú thích màu mặc định gồm 4 trạng thái cơ bản.
     public void setupLegend(LegendBar legend) {
+        // states: danh sách 4 trạng thái màu nút mặc định.
         List<NodeState> states = new ArrayList<NodeState>();
         states.add(NodeState.NORMAL);
         states.add(NodeState.PASSED);
         states.add(NodeState.CURRENT);
         states.add(NodeState.DONE);
+        // labels: danh sách nhãn tiếng Việt tương ứng với từng trạng thái s trong states.
         List<String> labels = new ArrayList<String>();
         for (NodeState s : states) {
             labels.add(s.getLabel());
         }
+        // Cập nhật thanh chú thích.
         legend.setStates(states, labels);
     }
 
-    /** Gọi khi loại cây được chọn: đặt lại tuỳ chọn vùng vẽ. Lớp con ghi đè để bật thêm. */
+    // Đặt lại các tuỳ chọn vùng vẽ khi loại cây này được kích hoạt.
     public void onActivated() {
+        // Tắt nhãn mức và ô NIL về trạng thái mặc định.
         canvas.setShowLevels(false);
         canvas.setShowNil(false);
     }
 
-    /**
-     * Người dùng nhấp vào một nút trên hình. Mặc định không làm gì.
-     *
-     * @param nodeId id nút
-     */
+    // Xử lý khi người dùng nhấp vào một nút trên hình vẽ.
     public void onNodeClicked(int nodeId) {
-        // Lớp con ghi đè khi cần.
+        // Mặc định không làm gì, lớp con tự ghi đè nếu cần.
     }
 
-    // ===================== Khung chung (final) =====================
-
-    /** @return thanh chức năng (dựng lần đầu khi cần) */
+    // Trả về thanh chức năng, dựng lần đầu khi chưa khởi tạo.
     public final Node getToolbar() {
+        // Khởi tạo lười thanh công cụ một lần duy nhất.
         if (toolbar == null) {
             toolbar = buildToolbar();
         }
         return toolbar;
     }
 
-    /**
-     * Dựng cây từ chuỗi nhập, bắt mọi lỗi và báo bằng hộp thoại tiếng Việt.
-     *
-     * @param text chuỗi nhập
-     * @return {@code true} nếu dựng thành công
-     */
+    // Dựng cây từ chuỗi nhập, bắt lỗi và thông báo bằng hộp thoại tiếng Việt.
     public final boolean build(String text) {
+        // Gọi buildTree của lớp con và phân loại ngoại lệ khi thất bại.
         try {
             buildTree(text);
             return true;
+        // Lỗi cú pháp hoặc số lượng nút không hợp lệ.
         } catch (InvalidInputException e) {
             showError("Dữ liệu nhập chưa đúng", e);
+        // Lỗi nghiệp vụ khác trong quá trình dựng cây.
         } catch (TreeException e) {
             showError("Không dựng được cây", e);
         }
         return false;
     }
 
-    /** Bỏ cây hiện tại và hiện vùng vẽ trống kèm lời nhắc nhập cây. */
+    // Xoá cây hiện tại và hiển thị vùng vẽ trống kèm hướng dẫn.
     public final void reset() {
+        // Bỏ cây cũ rồi nạp một bước tĩnh với ảnh chụp rỗng.
         clearTree();
         showStatic(new BinaryTree<String>().snapshot(),
                 "Chưa có cây. Nhập " + title.toLowerCase() + " rồi bấm “Dựng cây”.", null);
     }
 
-    /** Chạy thao tác của một nút bấm: nhiều khối catch (lớp con trước lớp cha) và finally. */
+    // Chạy thao tác của thanh công cụ trong khung khoá nút và bắt lỗi tập trung.
     private void runAction(Object source) {
+        // Tạm khoá thanh công cụ trong lúc chạy thao tác.
         setToolbarDisabled(true);
         try {
             perform(source);
+        // Bắt lỗi dữ liệu nhập sai.
         } catch (InvalidInputException e) {
             showError("Dữ liệu nhập chưa đúng", e);
+        // Bắt lỗi nghiệp vụ cây như không tìm thấy hay trùng khoá.
         } catch (TreeException e) {
             showError("Không thực hiện được thao tác", e);
+        // Bắt các lỗi runtime ngoài dự kiến để giao diện không bị văng.
         } catch (RuntimeException e) {
             showError("Lỗi không mong đợi", e);
+        // Luôn mở khoá lại thanh công cụ sau khi kết thúc.
         } finally {
             setToolbarDisabled(false);
         }
     }
 
+    // Bật hoặc tắt trạng thái vô hiệu hoá của thanh chức năng.
     private void setToolbarDisabled(boolean disabled) {
+        // Chỉ đổi trạng thái nếu thanh công cụ đã được dựng.
         if (toolbar != null) {
             toolbar.setDisable(disabled);
         }
     }
 
-    // ===================== Tiện ích cho lớp con =====================
-
-    /**
-     * Kiểm tra cây nhập vào có đúng số nút đã chọn.
-     *
-     * @param count số nút của cây vừa đọc
-     * @throws InvalidInputException nếu khác số nút đã chọn
-     */
+    // Kiểm tra số nút vừa đọc có khớp đúng số nút người dùng đã chọn.
     protected void checkNodeCount(int count) throws InvalidInputException {
+        // Ném ngoại lệ nêu rõ số nút chọn và số nút thực tế khi không khớp.
         if (count != nodeCount) {
             throw new InvalidInputException("Bạn đã chọn " + nodeCount + " nút nhưng cây vừa nhập có "
                     + count + " nút");
         }
     }
 
-    /**
-     * Chạy cách duyệt thứ {@code index} (0 = trước, 1 = giữa, 2 = sau) trên cây thường và phát lại.
-     *
-     * @param index chỉ số cách duyệt
-     * @param tree  cây thường
-     */
+    // Chạy thuật toán duyệt theo chỉ số trên cây thường rồi nạp vào bộ phát.
     protected void runTraversal(int index, GeneralTree<?> tree) {
+        // t: thuật toán duyệt (0: trước, 1: giữa, 2: sau); r: bộ ghi các bước duyệt.
         TreeTraversal t = traversals.get(index);
         ListStepRecorder r = new ListStepRecorder();
         t.traverse(tree, r);
         play(r, t.getName(), t.getPseudocodeKey(false));
     }
 
-    /**
-     * Chồng phương thức: cùng tên với bản trên nhưng nhận cây nhị phân (cả cây nhị phân tìm kiếm và cây
-     * đỏ‑đen, vì chúng là lớp con của {@link BinaryTree}).
-     *
-     * @param index chỉ số cách duyệt
-     * @param tree  cây nhị phân
-     */
+    // Chạy thuật toán duyệt theo chỉ số trên cây nhị phân rồi nạp vào bộ phát.
     protected void runTraversal(int index, BinaryTree<?> tree) {
+        // t: thuật toán duyệt (0: trước, 1: giữa, 2: sau); r: bộ ghi các bước duyệt.
         TreeTraversal t = traversals.get(index);
         ListStepRecorder r = new ListStepRecorder();
         t.traverse(tree, r);
         play(r, t.getName(), t.getPseudocodeKey(true));
     }
 
-    /** Tạo nút bấm đã gắn bộ xử lý chung; {@code primary} = nút chính (chỉ một nút mỗi thanh). */
+    // Tạo nút bấm theo kiểu chính hoặc phụ và gắn bộ xử lý chung.
     protected Button button(String text, boolean primary) {
+        // b: nút bấm mới tạo, định dạng theo kiểu chính/phụ và gắn actionHandler.
         Button b = new Button(text);
         if (primary) {
             Theme.stylePrimary(b);
@@ -306,8 +269,9 @@ public abstract class TreeTool {
         return b;
     }
 
-    /** Tạo ô nhập; nhấn Enter trong ô cũng phát sự kiện (nguồn là chính ô nhập). */
+    // Tạo ô nhập văn bản theo độ rộng chỉ định và gắn sự kiện Enter.
     protected TextField field(String prompt, double width) {
+        // f: ô nhập văn bản mới tạo với chữ gợi ý prompt và sự kiện Enter dùng chung.
         TextField f = new TextField();
         f.setPromptText(prompt);
         Theme.styleField(f, width);
@@ -315,39 +279,38 @@ public abstract class TreeTool {
         return f;
     }
 
-    /** @return bộ xử lý chung, để gắn vào ô chọn/ô đánh dấu */
+    // Trả về bộ xử lý sự kiện chung để lớp con gắn cho điều khiển khác.
     protected EventHandler<ActionEvent> getActionHandler() {
+        // Trả về actionHandler dùng chung.
         return actionHandler;
     }
 
-    /** Xếp các điều khiển thành một hàng, tự xuống dòng khi hẹp. */
+    // Xếp danh sách điều khiển thành một hàng FlowPane tự xuống dòng.
     protected static FlowPane row(Node... nodes) {
+        // pane: khung FlowPane xếp ngang các điều khiển và tự xuống dòng khi thiếu chỗ.
         FlowPane pane = new FlowPane(8, 8);
         pane.setAlignment(Pos.CENTER_LEFT);
         pane.getChildren().addAll(nodes);
         return pane;
     }
 
-    /** Nạp dãy bước vừa ghi vào bộ phát (đứng ở bước đầu). */
+    // Nạp dãy bước vừa ghi vào bộ phát ở bước đầu tiên.
     protected void play(ListStepRecorder recorder, String traceTitle, String pseudocodeKey) {
+        // Chuyển bản ghi sang AlgorithmTrace rồi giao cho StepPlayer.
         player.load(recorder.toTrace(traceTitle, pseudocodeKey));
     }
 
-    /** Hiện một ảnh chụp tĩnh (một bước duy nhất), ví dụ ngay sau khi dựng cây. */
+    // Nạp một trạng thái tĩnh duy nhất lên bộ phát để hiển thị ngay.
     protected void showStatic(Snapshot snapshot, String message, String pseudocodeKey) {
+        // steps: danh sách chỉ gồm một bước INFO tĩnh để hiển thị ngay lên giao diện.
         List<Step> steps = new ArrayList<Step>();
         steps.add(new Step(StepType.INFO, message, Step.NO_LINE, snapshot));
         player.load(new AlgorithmTrace(message, pseudocodeKey, steps));
     }
 
-    /**
-     * Đọc đúng một khoá số nguyên từ ô nhập (ủy nhiệm lỗi của {@link TreeTextParser} lên người gọi).
-     *
-     * @param text chuỗi nhập
-     * @return khoá
-     * @throws InvalidInputException nếu rỗng, sai cú pháp, ngoài phạm vi hoặc có nhiều hơn một số
-     */
+    // Phân tích đúng một khoá số nguyên từ chuỗi nhập.
     protected static int parseKey(String text) throws InvalidInputException {
+        // keys: danh sách số nguyên tách từ text (phải có đúng 1 phần tử).
         List<Integer> keys = TreeTextParser.parseKeyList(text);
         if (keys.size() != 1) {
             throw new InvalidInputException("Hãy nhập đúng một khoá số nguyên (đang có " + keys.size() + ")");
@@ -355,8 +318,9 @@ public abstract class TreeTool {
         return keys.get(0);
     }
 
-    /** Hộp thoại lỗi tiếng Việt. */
+    // Hiển thị hộp thoại báo lỗi tiếng Việt từ ngoại lệ.
     protected static void showError(String header, Exception e) {
+        // alert: hộp thoại báo lỗi JavaFX hiển thị tiêu đề và thông điệp của ngoại lệ e.
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("TreeViz");
         alert.setHeaderText(header);
@@ -364,8 +328,9 @@ public abstract class TreeTool {
         alert.showAndWait();
     }
 
-    /** Hộp thoại thông tin. */
+    // Hiển thị hộp thoại thông tin tiếng Việt.
     protected static void showInfo(String header, String content) {
+        // alert: hộp thoại thông tin JavaFX hiển thị nội dung cho người dùng.
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("TreeViz");
         alert.setHeaderText(header);

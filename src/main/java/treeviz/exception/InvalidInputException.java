@@ -1,54 +1,48 @@
 package treeviz.exception;
 
-/**
- * Ném ra khi chuỗi người dùng nhập sai cú pháp. Ghi lại vị trí ký tự lỗi (đếm từ 0)
- * và, nếu có, ngoại lệ gốc (ví dụ {@link NumberFormatException}) làm nguyên nhân.
- * <p>
- * Kỹ thuật OOP minh hoạ: ngoại lệ tự định nghĩa, constructor nạp chồng, {@code this(...)},
- * {@code super(...)}, chuỗi ngoại lệ (cause).
- */
+// Ngoại lệ báo lỗi cú pháp đầu vào kèm vị trí ký tự lỗi.
 public class InvalidInputException extends TreeException {
 
-    /** Vị trí "không rõ". */
+    // Hằng đánh dấu không xác định được vị trí lỗi.
     public static final int UNKNOWN_POSITION = -1;
 
+    // Vị trí ký tự gây lỗi trong chuỗi nhập (đếm từ 0).
     private final int position;
 
-    /**
-     * Constructor đầy đủ.
-     *
-     * @param message  thông điệp tiếng Việt
-     * @param position vị trí ký tự lỗi (từ 0), hoặc {@link #UNKNOWN_POSITION}
-     * @param cause    ngoại lệ gốc, có thể {@code null}
-     */
+    // Tạo ngoại lệ với thông điệp, vị trí lỗi và nguyên nhân gốc.
+    // position: chỉ số ký tự lỗi (đếm từ 0, hoặc UNKNOWN_POSITION); cause: ngoại lệ gốc gây ra lỗi (có thể null).
     public InvalidInputException(String message, int position, Throwable cause) {
+        // Ghép vị trí vào thông điệp rồi lưu vị trí lỗi.
         super(buildMessage(message, position), cause);
         this.position = position;
     }
 
-    /** Lỗi có vị trí, không có ngoại lệ gốc. */
+    // Tạo ngoại lệ có vị trí lỗi, không có nguyên nhân gốc.
     public InvalidInputException(String message, int position) {
+        // Uỷ quyền cho constructor đầy đủ với nguyên nhân là null.
         this(message, position, null);
     }
 
-    /** Lỗi không rõ vị trí. */
+    // Tạo ngoại lệ chỉ có thông điệp, không rõ vị trí lỗi.
     public InvalidInputException(String message) {
+        // Uỷ quyền cho constructor đầy đủ với vị trí không xác định.
         this(message, UNKNOWN_POSITION, null);
     }
 
-    /** @return vị trí ký tự lỗi (từ 0), hoặc {@link #UNKNOWN_POSITION} */
+    // Lấy vị trí ký tự lỗi hoặc UNKNOWN_POSITION nếu không rõ.
     public int getPosition() {
+        // Trả về chỉ số vị trí đã lưu.
         return position;
     }
 
-    /**
-     * Ghép vị trí vào thông điệp. Phải là {@code static} vì được gọi trong {@code super(...)},
-     * lúc đối tượng chưa khởi tạo xong nên chưa dùng được phương thức của đối tượng.
-     */
+    // Ghép thông tin vị trí ký tự lỗi vào cuối thông điệp.
+    // message: nội dung lỗi ban đầu; position: chỉ số ký tự lỗi đếm từ 0.
     private static String buildMessage(String message, int position) {
+        // Không rõ vị trí thì giữ nguyên thông điệp gốc.
         if (position == UNKNOWN_POSITION) {
             return message;
         }
+        // Có vị trí thì đổi sang đếm từ 1 để người dùng dễ đọc.
         return message + " (tại ký tự thứ " + (position + 1) + ")";
     }
 }

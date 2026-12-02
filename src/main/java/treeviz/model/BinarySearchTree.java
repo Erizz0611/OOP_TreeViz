@@ -89,7 +89,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         super();
     }
 
-    // So sánh hai khoá để chọn nhánh tìm kiếm.
+    // So sánh hai khoá a và b để chọn nhánh tìm kiếm.
     protected int compare(K a, K b) {
         // Dùng thứ tự tự nhiên do kiểu khoá định nghĩa.
         return a.compareTo(b);
@@ -102,9 +102,9 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return search(key, NoOpStepRecorder.INSTANCE);
     }
 
-    // Tìm khoá và ghi các bước để phát lại.
+    // Tìm khoá và ghi các bước để phát lại (r: bộ ghi từng bước thuật toán).
     public BinaryNode<K> search(K key, StepRecorder r) {
-        // Dò từ gốc và nhận nút tìm thấy hoặc vị trí trống.
+        // found: nút tìm thấy mang khoá key, hoặc vị trí trống nếu không có.
         BinaryNode<K> found = searchRec(getRoot(), key, r);
         // Ghi nhận không tìm thấy khi đã hết nhánh.
         if (isNil(found)) {
@@ -117,13 +117,14 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Tìm đệ quy trong cây con theo thứ tự của khoá.
+    // nodePtr: nút hiện tại đang xét; target: khoá cần tìm; r: bộ ghi bước.
     private BinaryNode<K> searchRec(BinaryNode<K> nodePtr, K target, StepRecorder r) {
         // Ghi điểm dừng khi đi đến vị trí trống.
         if (isNil(nodePtr)) {
             record(r, StepType.INFO, "nodePtr = NULL: đã đi hết nhánh", S_CHECK, null);
             return nodePtr;
         }
-        // Đọc khoá hiện tại để so sánh với khoá đích.
+        // key: khoá của nút đang xét để so sánh với target.
         K key = nodePtr.getLabel();
         if (compare(target, key) < 0) {
             // Khoá đích nhỏ hơn nên chỉ tìm tiếp bên trái.
@@ -145,10 +146,11 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return findMin(NoOpStepRecorder.INSTANCE);
     }
 
-    // Tìm khoá nhỏ nhất và ghi lại đường đi.
+    // Tìm khoá nhỏ nhất và ghi lại đường đi (r: bộ ghi bước).
     public BinaryNode<K> findMin(StepRecorder r) throws EmptyTreeException {
         // Kiểm tra cây rồi đi từ gốc xuống nhánh ngoài cùng bên trái.
         requireNotEmpty("tìm khoá nhỏ nhất");
+        // min: nút ngoài cùng bên trái mang khoá nhỏ nhất.
         BinaryNode<K> min = walkToMin(getRoot(), r, MIN_LEFT);
         // Ghi nhận nút nhỏ nhất trước khi trả kết quả.
         record(r, StepType.FOUND, "Nút " + min.getLabel() + " không có con trái → khoá nhỏ nhất là "
@@ -162,10 +164,11 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return findMax(NoOpStepRecorder.INSTANCE);
     }
 
-    // Tìm khoá lớn nhất và ghi lại đường đi.
+    // Tìm khoá lớn nhất và ghi lại đường đi (r: bộ ghi bước).
     public BinaryNode<K> findMax(StepRecorder r) throws EmptyTreeException {
         // Kiểm tra cây rồi đi từ gốc xuống nhánh ngoài cùng bên phải.
         requireNotEmpty("tìm khoá lớn nhất");
+        // max: nút ngoài cùng bên phải mang khoá lớn nhất.
         BinaryNode<K> max = walkToMax(getRoot(), r, MAX_RIGHT);
         // Ghi nhận nút lớn nhất trước khi trả kết quả.
         record(r, StepType.FOUND, "Nút " + max.getLabel() + " không có con phải → khoá lớn nhất là "
@@ -174,6 +177,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Tìm nút nhỏ nhất của cây con bắt đầu tại t.
+    // t: con trỏ nút đi dần sang trái; r: bộ ghi bước; line: số dòng giả mã tương ứng.
     private BinaryNode<K> walkToMin(BinaryNode<K> t, StepRecorder r, int line) {
         // Lần theo con trái và ghi lại từng lần di chuyển.
         while (!isNil(t.getLeft())) {
@@ -185,6 +189,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Tìm nút lớn nhất của cây con bắt đầu tại t.
+    // t: con trỏ nút đi dần sang phải; r: bộ ghi bước; line: số dòng giả mã tương ứng.
     private BinaryNode<K> walkToMax(BinaryNode<K> t, StepRecorder r, int line) {
         // Lần theo con phải và ghi lại từng lần di chuyển.
         while (!isNil(t.getRight())) {
@@ -202,11 +207,12 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return successor(key, NoOpStepRecorder.INSTANCE);
     }
 
-    // Tìm khoá nhỏ nhất lớn hơn khoá đang xét và ghi từng bước.
+    // Tìm khoá nhỏ nhất lớn hơn khoá đang xét và ghi từng bước (r: bộ ghi bước).
     public BinaryNode<K> successor(K key, StepRecorder r) throws KeyNotFoundException {
-        // Lấy nút mang khoá và đánh dấu điểm bắt đầu.
+        // x: nút đang xét (khởi đầu là nút mang khoá key, sau đó leo dần lên tổ tiên nếu không có con phải).
         BinaryNode<K> x = requireNode(key);
         record(r, StepType.VISIT, "Tìm kế cận sau của " + key, N_CALL, x);
+        // y: nút kế cận sau cần tìm (hoặc nút cha đang kiểm tra khi leo ngược lên).
         BinaryNode<K> y;
         // Có con phải thì lấy nút nhỏ nhất của cây con phải.
         if (!isNil(x.getRight())) {
@@ -234,11 +240,12 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return predecessor(key, NoOpStepRecorder.INSTANCE);
     }
 
-    // Tìm khoá lớn nhất nhỏ hơn khoá đang xét và ghi từng bước.
+    // Tìm khoá lớn nhất nhỏ hơn khoá đang xét và ghi từng bước (r: bộ ghi bước).
     public BinaryNode<K> predecessor(K key, StepRecorder r) throws KeyNotFoundException {
-        // Lấy nút mang khoá và đánh dấu điểm bắt đầu.
+        // x: nút đang xét (khởi đầu là nút mang khoá key, sau đó leo dần lên tổ tiên nếu không có con trái).
         BinaryNode<K> x = requireNode(key);
         record(r, StepType.VISIT, "Tìm kế cận trước của " + key, N_CALL, x);
+        // y: nút kế cận trước cần tìm (hoặc nút cha đang kiểm tra khi leo ngược lên).
         BinaryNode<K> y;
         // Có con trái thì lấy nút lớn nhất của cây con trái.
         if (!isNil(x.getLeft())) {
@@ -261,6 +268,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Kết thúc tìm kế cận và ghi nhận kết quả.
+    // y: nút kế cận tìm được (hoặc vị trí trống); foundText/noneText: thông báo khi có hoặc không có kết quả.
     private BinaryNode<K> finishNeighbor(StepRecorder r, BinaryNode<K> y, String foundText, String noneText) {
         // Ghi bước không tìm thấy nếu không còn nút kế cận.
         if (isNil(y)) {
@@ -279,18 +287,19 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
         return insert(key, NoOpStepRecorder.INSTANCE);
     }
 
-    // Chèn khoá vào BST và ghi lại từng bước.
+    // Chèn khoá vào BST và ghi lại từng bước (r: bộ ghi bước).
     public BinaryNode<K> insert(K key, StepRecorder r) throws DuplicateKeyException {
         // Cập nhật gốc sau khi chèn rồi tăng số nút.
         setRoot(insertRec(getRoot(), key, r));
         setSize(size() + 1);
-        // Tìm nút vừa thêm để đánh dấu trên bản chụp cuối.
+        // node: nút vừa được thêm vào cây, dùng để tô sáng trên bản chụp cuối.
         BinaryNode<K> node = search(key);
         record(r, StepType.INSERT, "Đã chèn " + key, I_RETURN, node);
         return node;
     }
 
     // Chèn khoá đệ quy và trả lại gốc của cây con.
+    // nodePtr: gốc cây con đang xét; item: khoá cần chèn; r: bộ ghi bước.
     private BinaryNode<K> insertRec(BinaryNode<K> nodePtr, K item, StepRecorder r) throws DuplicateKeyException {
         // Gặp chỗ trống thì tạo nút mới ngay tại đó.
         if (isNil(nodePtr)) {
@@ -339,12 +348,13 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Tìm khoá cần xoá và nối lại cây con sau khi xoá.
+    // t: gốc cây con đang xét; x: khoá cần xoá; r: bộ ghi bước.
     private BinaryNode<K> deleteRec(BinaryNode<K> t, K x, StepRecorder r) throws KeyNotFoundException {
         // Gặp vị trí trống nghĩa là khoá cần xoá không tồn tại.
         if (isNil(t)) {
             throw new KeyNotFoundException("Cây không có khoá " + x);
         }
-        // Đọc khoá hiện tại để xác định hướng tìm.
+        // key: khoá của nút t hiện tại để so sánh với khoá cần xoá x.
         K key = t.getLabel();
         if (compare(x, key) < 0) {
             // Khoá cần xoá nhỏ hơn nên xử lý nhánh trái.
@@ -358,6 +368,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
             // Tình huống 4: nút có hai con, chọn kế cận sau làm nút thay thế.
             record(r, StepType.CASE, "Tình huống 4: " + key + " có 2 con → thay bằng kế cận sau"
                     + " (khoá nhỏ nhất của cây con phải)", X_TWO, t);
+            // tmp: nút kế cận sau (nhỏ nhất của cây con phải) dùng để chép khoá thay cho t.
             BinaryNode<K> tmp = walkToMin(t.getRight(), r, X_MIN);
             // Ghi lại hai nút trước khi sao chép khoá.
             record(r, StepType.REPLACE, "Chép khoá " + tmp.getLabel() + " của kế cận sau vào nút " + key,
@@ -374,8 +385,9 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Chọn nút thay thế khi nút bị xoá có tối đa một con.
+    // t: nút cần gỡ; r: bộ ghi bước.
     private BinaryNode<K> removeNode(BinaryNode<K> t, StepRecorder r) {
-        // Đọc khoá để ghi lại trường hợp xoá tương ứng.
+        // key: khoá của nút t dùng để ghi mô tả tình huống xoá.
         K key = t.getLabel();
         // Tình huống 1: xoá lá bằng cách trả về vị trí trống.
         if (isNil(t.getLeft()) && isNil(t.getRight())) {
@@ -397,7 +409,7 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
 
     // Thu thập các khoá của BST theo thứ tự tăng dần.
     public List<K> inorderKeys() {
-        // Tạo danh sách rồi thêm từng khoá theo thứ tự duyệt giữa.
+        // keys: danh sách chứa các khoá thu được theo thứ tự tăng dần.
         List<K> keys = new ArrayList<K>();
         for (K key : this) {
             keys.add(key);
@@ -440,13 +452,14 @@ public class BinarySearchTree<K extends Comparable<K>> extends BinaryTree<K> imp
     }
 
     // Ghi bước, các mã nút cần tô và ảnh cây hiện tại.
+    // r: bộ ghi bước; line: số dòng giả mã; first, second: tối đa hai nút cần tô sáng.
     protected final void record(StepRecorder r, StepType type, String message, int line,
                                 BinaryNode<K> first, BinaryNode<K> second) {
         // Bỏ qua việc chụp cây khi đang dùng bộ ghi rỗng.
         if (r == NoOpStepRecorder.INSTANCE) {
             return;
         }
-        // Chuẩn bị danh sách mã nút cần tô sáng.
+        // ids: danh sách mã của các nút cần tô sáng ở bước này.
         List<Integer> ids = new ArrayList<Integer>();
         // Thêm mã nút thứ nhất nếu nút tồn tại.
         if (!isNil(first)) {

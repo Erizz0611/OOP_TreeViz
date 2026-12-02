@@ -20,6 +20,7 @@ public class InorderIterator<K extends Comparable<K>> implements Iterator<K> {
     }
 
     // Đẩy các nút trên đường đi về bên trái vào ngăn xếp.
+    // node: con trỏ nút đang đi dần xuống nhánh trái.
     private void pushLeftPath(BinaryNode<K> node) {
         // Dừng trước vị trí rỗng để đỉnh ngăn xếp là nút nhỏ nhất còn chờ.
         while (!tree.isNil(node)) {
@@ -42,7 +43,7 @@ public class InorderIterator<K extends Comparable<K>> implements Iterator<K> {
         if (!hasNext()) {
             throw new NoSuchElementException("Đã duyệt hết cây");
         }
-        // Lấy nút trên đỉnh rồi chuẩn bị nhánh trái của cây con phải.
+        // node: nút nhỏ nhất tiếp theo vừa lấy ra từ đỉnh ngăn xếp; sau đó nạp nhánh trái của con phải.
         BinaryNode<K> node = stack.pop();
         pushLeftPath(node.getRight());
         // Trả về khoá của nút vừa lấy.

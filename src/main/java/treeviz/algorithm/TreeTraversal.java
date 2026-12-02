@@ -6,28 +6,18 @@ import treeviz.model.BinaryTree;
 import treeviz.model.GeneralTree;
 import treeviz.trace.StepRecorder;
 
-/**
- * Hợp đồng chung của mọi cách duyệt cây: duyệt được cả cây tổng quát lẫn cây nhị phân,
- * trả về dãy nhãn theo thứ tự đưa ra và ghi từng bước vào bộ ghi.
- * <p>
- * Giao diện người dùng giữ một {@code List<TreeTraversal>} và gọi {@code traverse(...)}
- * mà không cần biết đối tượng thật là duyệt trước, giữa hay sau.
- */
+// Giao diện chung cho các thuật toán duyệt cây tổng quát và cây nhị phân.
 public interface TreeTraversal {
 
-    /** @return tên tiếng Việt của cách duyệt (hiện trên giao diện) */
+    // Lấy tên tiếng Việt của cách duyệt để hiển thị trên giao diện.
     String getName();
 
-    /**
-     * @param binary {@code true} nếu đang duyệt cây nhị phân
-     * @return khoá tra giả mã tương ứng (ví dụ {@code "PREORDER_GENERAL"}),
-     *         hoặc {@code null} nếu cách duyệt không có giả mã
-     */
+    // Lấy khoá tra giả mã tương ứng theo loại cây (hoặc null nếu không có).
     String getPseudocodeKey(boolean binary);
 
-    /** Duyệt cây tổng quát và trả về dãy nhãn theo thứ tự đưa ra. */
+    // Duyệt cây tổng quát, ghi từng bước và trả về dãy nhãn kết quả.
     List<String> traverse(GeneralTree<?> tree, StepRecorder r);
 
-    /** Duyệt cây nhị phân và trả về dãy nhãn theo thứ tự đưa ra. */
+    // Duyệt cây nhị phân, ghi từng bước và trả về dãy nhãn kết quả.
     List<String> traverse(BinaryTree<?> tree, StepRecorder r);
 }

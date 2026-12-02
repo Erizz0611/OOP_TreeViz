@@ -1,50 +1,45 @@
 package treeviz.view;
 
-// [Cú pháp nâng cao] enum: kiểu có tập giá trị cố định – tương đương các hằng public static final.
-// Cách viết tương đương theo kiểu đã học: các hằng public static final int NORMAL = 0, PASSED = 1, …
-// nhưng enum giúp trình biên dịch chặn giá trị lạ và mỗi hằng mang thêm được nhãn hiển thị.
-
-/**
- * Trạng thái hiển thị của một nút trên hình vẽ tại một bước (bảng trạng thái của chủ đề “Vườn cây”).
- * Mỗi hằng mang nhãn tiếng Việt dùng trong chú thích và độ ưu tiên khi một nút thuộc nhiều trạng thái.
- * <p>
- * Kỹ thuật OOP minh hoạ: enum có thuộc tính, constructor và phương thức (đóng gói dữ liệu đi kèm hằng).
- */
+// Trạng thái hiển thị của một nút trên hình vẽ kèm nhãn và độ ưu tiên.
 public enum NodeState {
-    /** Chưa xét. */
+    // Nút ở trạng thái bình thường, chưa xét.
     NORMAL("Chưa xét", 0),
-    /** Đã đi qua (trên đường so sánh). */
+    // Nút đã đi qua trên đường tìm kiếm hoặc so sánh.
     PASSED("Đã đi qua", 1),
-    /** Đã thăm / đã đưa ra / tìm thấy / vừa chèn. */
+    // Nút đã thăm xong, tìm thấy hoặc vừa chèn.
     DONE("Đã thăm", 2),
-    /** Sắp bị xoá. */
+    // Nút được đánh dấu sắp bị xoá.
     DOOMED("Sắp xoá", 3),
-    /** Đang xét ở bước hiện tại. */
+    // Nút đang được xét tại bước hiện tại.
     CURRENT("Đang xét", 4);
 
+    // Nhãn tiếng Việt hiển thị trong thanh chú thích.
     private final String label;
+    // Độ ưu tiên để chọn trạng thái mạnh hơn khi trùng nhau.
     private final int priority;
 
+    // Gán nhãn hiển thị và độ ưu tiên cho mỗi hằng trạng thái.
+    // label: chuỗi mô tả trong chú thích; priority: mức ưu tiên (số càng lớn càng mạnh).
     NodeState(String label, int priority) {
+        // Lưu nhãn và độ ưu tiên.
         this.label = label;
         this.priority = priority;
     }
 
-    /** @return nhãn mặc định dùng trong chú thích */
+    // Trả về nhãn mặc định dùng trong chú thích.
     public String getLabel() {
+        // Trả về chuỗi nhãn của trạng thái.
         return label;
     }
 
-    /**
-     * Khi một nút vừa thuộc trạng thái này vừa thuộc {@code other}, giữ trạng thái quan trọng hơn.
-     *
-     * @param other trạng thái còn lại (có thể {@code null})
-     * @return trạng thái có độ ưu tiên cao hơn
-     */
+    // Chọn trạng thái có độ ưu tiên cao hơn giữa trạng thái này và other.
+    // other: trạng thái cần so sánh cùng (có thể null).
     public NodeState stronger(NodeState other) {
+        // Giữ trạng thái hiện tại nếu other null hoặc không ưu tiên hơn.
         if (other == null || priority >= other.priority) {
             return this;
         }
+        // Ngược lại trả về trạng thái other.
         return other;
     }
 }
