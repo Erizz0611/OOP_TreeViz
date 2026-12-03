@@ -55,11 +55,7 @@ public final class RedBlackValidator {
         return problems;
     }
 
-    // Trả về true nếu cây đỏ-đen không có vi phạm nào.
-    public static <K extends Comparable<K>> boolean isValid(RedBlackTree<K> tree) {
-        // Hợp lệ khi danh sách vi phạm rỗng.
-        return validate(tree).isEmpty();
-    }
+    
 
     // Tính chiều cao đen từ gốc của cây đỏ-đen.
     public static int blackHeight(RedBlackTree<?> tree) {

@@ -15,23 +15,7 @@ public final class BinaryTreeClassifier {
     private BinaryTreeClassifier() {
     }
 
-    // Trả về true nếu cây nhị phân là cây đầy đủ.
-    public static boolean isFull(BinaryTree<?> tree) {
-        // Kiểm tra tính chất đầy đủ và lấy cờ kết quả.
-        return checkFull(tree).isSatisfied();
-    }
-
-    // Trả về true nếu cây nhị phân là cây hoàn chỉnh.
-    public static boolean isComplete(BinaryTree<?> tree) {
-        // Kiểm tra tính chất hoàn chỉnh và lấy cờ kết quả.
-        return checkComplete(tree).isSatisfied();
-    }
-
-    // Trả về true nếu cây nhị phân cân đối tại mọi nút.
-    public static boolean isBalanced(BinaryTree<?> tree) {
-        // Kiểm tra tính chất cân đối và lấy cờ kết quả.
-        return checkBalanced(tree).isSatisfied();
-    }
+    
 
     // Kiểm tra cây đầy đủ và thu thập các nút vi phạm.
     public static ClassificationResult checkFull(BinaryTree<?> tree) {
