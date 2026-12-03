@@ -4,7 +4,6 @@ import treeviz.model.BinaryNode;
 import treeviz.model.BinaryTree;
 import treeviz.model.GeneralTree;
 import treeviz.model.GeneralTreeNode;
-import treeviz.trace.NoOpStepRecorder;
 import treeviz.trace.Step;
 import treeviz.trace.StepRecorder;
 import treeviz.trace.StepType;
@@ -41,28 +40,7 @@ public final class TreeMetrics {
 
     // ===================== Cây tổng quát =====================
 
-    // Tính chiều cao nút cây tổng quát không ghi bước (lá = 1, null = 0).
-    // p: nút gốc của cây con cần tính chiều cao.
-    public static int height(GeneralTreeNode<?> p) {
-        // Nút rỗng có chiều cao bằng 0.
-        if (p == null) {
-            return 0;
-        }
-        // maxh: chiều cao lớn nhất trong các cây con đã xét của p.
-        // q: con trỏ duyệt từng nút con của p qua liên kết con trái nhất và em kế cận phải.
-        int maxh = 0;
-        GeneralTreeNode<?> q = p.getLeftmostChild();
-        while (q != null) {
-            // h: chiều cao của cây con gốc q.
-            int h = height(q);
-            if (h > maxh) {
-                maxh = h;
-            }
-            q = q.getRightSibling();
-        }
-        // Trả về chiều cao lớn nhất của các con cộng 1.
-        return maxh + 1;
-    }
+    
 
     // Tính chiều cao nút cây tổng quát và ghi lại từng bước thực hiện.
     // p: nút cần tính chiều cao; r: bộ ghi từng bước thực thi.
@@ -105,11 +83,7 @@ public final class TreeMetrics {
         return maxh + 1;
     }
 
-    // Tính độ sâu nút theo nhãn trên cây tổng quát mà không ghi bước.
-    public static <T> int depth(GeneralTree<T> tree, T label) {
-        // Gọi bản ghi bước bằng bộ ghi rỗng NoOpStepRecorder.
-        return depth(tree, label, NoOpStepRecorder.INSTANCE);
-    }
+    
 
     // Tính độ sâu nút theo nhãn trên cây tổng quát kèm ghi bước.
     // label: nhãn nút cần tìm; r: bộ ghi từng bước thực thi.
