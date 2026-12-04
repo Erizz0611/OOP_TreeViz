@@ -52,7 +52,7 @@ public class GeneralTreeTool extends TreeTool {
     @Override
     protected Node buildToolbar() {
         // Khởi tạo các nút thao tác và ô nhập nhãn nút.
-        preorderButton = button("Duyệt trước", true);
+        preorderButton = button("Duyệt trước", false);
         inorderButton = button("Duyệt giữa", false);
         postorderButton = button("Duyệt sau", false);
         nodeField = field("Nút", 60);

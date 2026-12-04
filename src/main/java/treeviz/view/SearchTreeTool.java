@@ -136,7 +136,7 @@ public class SearchTreeTool extends TreeTool {
     protected Node buildToolbar() {
         // Tạo ô nhập khoá và các nút tìm, thêm, xoá, duyệt.
         keyField = field("Khoá", 70);
-        searchButton = button("Tìm", true);
+        searchButton = button("Tìm", false);
         insertButton = button("Thêm", false);
         deleteButton = button("Xoá", false);
         preorderButton = button("Duyệt trước", false);
