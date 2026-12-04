@@ -35,12 +35,6 @@ public class AlgorithmTrace {
         return pseudocodeKey;
     }
 
-    // Lấy danh sách tất cả các bước ở dạng chỉ đọc.
-    public List<Step> getSteps() {
-        // Trả về danh sách bước bất biến.
-        return steps;
-    }
-
     // Đếm tổng số bước đã ghi trong lần chạy.
     public int size() {
         // Trả về kích thước danh sách bước.
@@ -52,15 +46,5 @@ public class AlgorithmTrace {
     public Step getStep(int index) {
         // Truy xuất phần tử theo chỉ số từ 0.
         return steps.get(index);
-    }
-
-    // Lấy bước cuối cùng hoặc null nếu chưa có bước nào.
-    public Step getLastStep() {
-        // Danh sách rỗng thì không có bước cuối.
-        if (steps.isEmpty()) {
-            return null;
-        }
-        // Trả về phần tử ở cuối danh sách.
-        return steps.get(steps.size() - 1);
     }
 }
