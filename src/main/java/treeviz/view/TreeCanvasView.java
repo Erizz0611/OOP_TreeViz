@@ -34,7 +34,7 @@ public class TreeCanvasView {
     // Độ dài cạnh ô vuông biểu diễn nút NIL.
     private static final double NIL_SIZE = 12;
     // Chiều rộng chừa bên trái để đặt nhãn mức.
-    private static final double LEVEL_LABEL_WIDTH = 56;
+    private static final double LEVEL_LABEL_WIDTH = 80;
 
     // Pane JavaFX chứa toàn bộ hình vẽ cây.
     private final Pane pane = new Pane();
@@ -238,7 +238,7 @@ public class TreeCanvasView {
     // Kiểm tra trạng thái nút có thuộc đường đi đang xét không.
     private static boolean isOnPath(NodeState state) {
         // Đường đang xét gồm nút đã đi qua và nút đang xét.
-        return state == NodeState.PASSED || state == NodeState.CURRENT;
+        return state == NodeState.PASSED || state == NodeState.CURRENT || state == NodeState.DONE;
     }
 
     // Vẽ ô vuông đen NIL dưới các nhánh con rỗng của nút cây đỏ-đen.
@@ -277,7 +277,7 @@ public class TreeCanvasView {
         int levels = (int) Math.round(height / Theme.LEVEL_GAP_Y) + 1;
         for (int k = 1; k <= levels; k++) {
             // text: nhãn "Mức k" đặt thẳng hàng ở lề trái theo độ cao mức k.
-            Text text = new Text(x - LEVEL_LABEL_WIDTH + 8, top + (k - 1) * Theme.LEVEL_GAP_Y + 4, "Mức " + k);
+            Text text = new Text(x, top + (k - 1) * Theme.LEVEL_GAP_Y + 4, "Mức " + k);
             text.setFont(Theme.font(Theme.SIZE_SMALL));
             text.setFill(Theme.FAINT);
             pane.getChildren().add(text);
