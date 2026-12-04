@@ -6,8 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 import treeviz.trace.AlgorithmTrace;
+import treeviz.trace.NodeSnapshot;
 import treeviz.trace.Step;
 import treeviz.trace.StepType;
+import treeviz.trace.Snapshot;
+import treeviz.trace.TreeSnapshot;
 
 // Suy ra trạng thái tô màu và thứ tự thăm nút tại một bước bất kỳ.
 public final class StepHighlighter {
@@ -27,7 +30,7 @@ public final class StepHighlighter {
         // i: chỉ số bước đang duyệt; step: bước thứ i; state: trạng thái bước i gán cho nút.
         for (int i = 0; i <= index && i < trace.size(); i++) {
             Step step = trace.getStep(i);
-            NodeState state = stateOf(step, i == index, deleting);
+            NodeState state = stateOf(trace, i, i == index, deleting);
             // id: mã định danh của từng nút được tô sáng trong bước step.
             for (Integer id : step.getHighlightIds()) {
                 states.put(id, state.stronger(states.get(id)));
@@ -53,20 +56,18 @@ public final class StepHighlighter {
     }
 
     // Xác định trạng thái mà một bước gán cho các nút được tô sáng.
-    private static NodeState stateOf(Step step, boolean isCurrent, boolean deleting) {
+    private static NodeState stateOf(AlgorithmTrace trace, int stepIndex, boolean isCurrent, boolean deleting) {
         // type: loại bước của step dùng để quyết định trạng thái màu tương ứng.
+        Step step = trace.getStep(stepIndex);
         StepType type = step.getType();
         switch (type) {
-            // Nút tìm thấy, vừa chèn là DONE; nút vừa xuất là CURRENT ở bước hiện tại.
+            // Nút ở bước hiện tại luôn có vòng sáng; bước cũ đã hoàn tất.
             case OUTPUT:
             case FOUND:
             case INSERT:
-                return isCurrent && type == StepType.OUTPUT ? NodeState.CURRENT : NodeState.DONE;
-            // Bước phân nhánh của thao tác xoá đánh dấu nút sắp xoá.
+                return isCurrent ? NodeState.CURRENT : NodeState.DONE;
             case CASE:
-                if (deleting) {
-                    return NodeState.DOOMED;
-                }
+                // CASE chỉ làm nổi bật nút đang xét; không suy diễn mọi CASE là nút bị xoá.
                 break;
             default:
                 break;

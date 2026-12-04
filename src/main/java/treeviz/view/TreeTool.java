@@ -212,6 +212,7 @@ public abstract class TreeTool {
         }
         // Tạm khoá thanh công cụ trong lúc chạy thao tác.
         setToolbarDisabled(true);
+        player.pause();
         try {
             perform(source);
         // Bắt lỗi dữ liệu nhập sai.

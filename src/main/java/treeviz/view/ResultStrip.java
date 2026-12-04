@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.paint.Color;
 import treeviz.trace.AlgorithmTrace;
 import treeviz.trace.NodeSnapshot;
@@ -31,6 +32,8 @@ public class ResultStrip implements StepPlayerListener {
         // Căn chỉnh tiêu đề, vùng viên kết quả và chiều cao tối thiểu.
         title.setMinWidth(Label.USE_PREF_SIZE);
         bubbles.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(bubbles, Priority.ALWAYS);
+        bubbles.setMaxWidth(Double.MAX_VALUE);
         root.getChildren().addAll(title, bubbles);
         root.setAlignment(Pos.CENTER_LEFT);
         root.setMinHeight(Theme.BUBBLE_SIZE + 8);
