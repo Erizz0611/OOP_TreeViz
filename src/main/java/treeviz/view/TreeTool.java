@@ -48,6 +48,8 @@ public abstract class TreeTool {
     private int nodeCount = MAX_NODES;
     // Thanh chức năng riêng được dựng một lần và tái sử dụng.
     private Node toolbar;
+    // Danh sách các nút chức năng trên thanh công cụ để đồng bộ trạng thái đang chọn.
+    private final List<Button> actionButtons = new ArrayList<Button>();
     // Danh sách ba thuật toán duyệt trước, giữa, sau dùng chung.
     private final List<TreeTraversal> traversals = new ArrayList<TreeTraversal>();
 
@@ -181,6 +183,7 @@ public abstract class TreeTool {
         // Gọi buildTree của lớp con và phân loại ngoại lệ khi thất bại.
         try {
             buildTree(text);
+            selectActionButton(null);
             return true;
         // Lỗi cú pháp hoặc số lượng nút không hợp lệ.
         } catch (InvalidInputException e) {
@@ -196,12 +199,17 @@ public abstract class TreeTool {
     public final void reset() {
         // Bỏ cây cũ rồi nạp một bước tĩnh với ảnh chụp rỗng.
         clearTree();
+        selectActionButton(null);
         showStatic(new BinaryTree<String>().snapshot(),
                 "Chưa có cây. Nhập " + title.toLowerCase() + " rồi bấm “Dựng cây”.", null);
     }
 
     // Chạy thao tác của thanh công cụ trong khung khoá nút và bắt lỗi tập trung.
     private void runAction(Object source) {
+        // Đánh dấu màu xanh cho nút chức năng vừa được chọn.
+        if (source instanceof Button) {
+            selectActionButton((Button) source);
+        }
         // Tạm khoá thanh công cụ trong lúc chạy thao tác.
         setToolbarDisabled(true);
         try {
@@ -256,6 +264,17 @@ public abstract class TreeTool {
         play(r, t.getName(), t.getPseudocodeKey(true));
     }
 
+    // Tô nút chức năng đang chọn bằng kiểu chính và các nút khác bằng kiểu phụ.
+    private void selectActionButton(Button selected) {
+        for (Button b : actionButtons) {
+            if (b == selected) {
+                Theme.stylePrimary(b);
+            } else {
+                Theme.styleSecondary(b);
+            }
+        }
+    }
+
     // Tạo nút bấm theo kiểu chính hoặc phụ và gắn bộ xử lý chung.
     protected Button button(String text, boolean primary) {
         // b: nút bấm mới tạo, định dạng theo kiểu chính/phụ và gắn actionHandler.
@@ -266,6 +285,7 @@ public abstract class TreeTool {
             Theme.styleSecondary(b);
         }
         b.setOnAction(actionHandler);
+        actionButtons.add(b);
         return b;
     }
 
