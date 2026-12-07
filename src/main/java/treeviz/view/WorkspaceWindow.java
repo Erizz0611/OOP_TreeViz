@@ -3,6 +3,8 @@ package treeviz.view;
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
@@ -23,6 +25,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
+import javafx.util.Duration;
 import treeviz.trace.AlgorithmTrace;
 
 // Cửa sổ chính tổ chức luồng 4 bước, vùng vẽ cây, thanh phát và cột phải.
@@ -70,8 +74,18 @@ public class WorkspaceWindow implements StepPlayerListener {
     private final LogPanel logPanel = new LogPanel();
     // Cột phải chứa thẻ bước, giả mã và nhật ký.
     private final VBox rightColumn = new VBox(Theme.GAP);
+    // Thẻ chú thích hoạt động đang chạy đặt ở góc trên phải vùng vẽ.
+    private final HBox runningBadge = new HBox(7);
+    // Chấm tròn xanh nhấp nháy nhẹ khi bộ phát đang tự chạy.
+    private final Circle runningDot = new Circle(4, Theme.FOREST);
+    // Nhãn hiển thị mô tả hoạt động đang diễn ra.
+    private final Label runningLabel = Theme.label("", Theme.SIZE_SMALL, true, Theme.FOREST);
+    // Hiệu ứng nhấp nháy nhẹ cho chấm trạng thái đang chạy.
+    private final FadeTransition runningPulse = new FadeTransition(Duration.millis(650), runningDot);
     // Bộ công cụ của loại cây đang được chọn.
     private TreeTool current;
+    // Chuỗi mô tả hoạt động của dãy bước đang nạp.
+    private String currentActivity = "";
 
     // Khởi tạo toàn bộ giao diện cửa sổ và chọn sẵn loại cây đầu tiên.
     public WorkspaceWindow() {
@@ -112,8 +126,9 @@ public class WorkspaceWindow implements StepPlayerListener {
 
     // Dừng chế độ tự chạy khi đóng ứng dụng.
     public void shutdown() {
-        // Tạm dừng bộ phát bước.
+        // Tạm dừng bộ phát bước và dừng hiệu ứng nhấp nháy.
         player.pause();
+        runningPulse.stop();
     }
 
     // Chuyển sang loại cây mới, cập nhật gợi ý, chú thích và ẩn chức năng cũ.
@@ -143,17 +158,21 @@ public class WorkspaceWindow implements StepPlayerListener {
         showFunctions(false);
     }
 
-    // Cập nhật hình vẽ cây khi bộ phát chuyển sang bước mới.
+    // Cập nhật hình vẽ cây và nội dung chú thích khi bộ phát chuyển sang bước mới.
     @Override
     public void stepChanged(AlgorithmTrace trace, int index) {
-        // Yêu cầu vùng vẽ hiển thị bước mới.
+        // Yêu cầu vùng vẽ hiển thị bước mới và đồng bộ chú thích hoạt động.
         treeView.showStep(trace, index);
+        currentActivity = describeActivity(trace);
+        runningLabel.setText(currentActivity);
+        updateRunningBadge(player.isPlaying());
     }
 
-    // Bỏ qua sự kiện đổi trạng thái tự chạy vì thanh điều khiển tự xử lý.
+    // Hiện hoặc ẩn chú thích hoạt động khi trạng thái tự chạy thay đổi.
     @Override
     public void playingChanged(boolean playing) {
-        // Cửa sổ không cần xử lý thêm.
+        // Chỉ hiển thị chú thích trong lúc đang tự chạy.
+        updateRunningBadge(playing);
     }
 
     // Cập nhật chữ gợi ý trong ô nhập theo số nút và loại cây hiện tại.
@@ -341,14 +360,96 @@ public class WorkspaceWindow implements StepPlayerListener {
                 }
             }
         });
-        // area: StackPane chồng thanh chú thích legend lên góc dưới trái của khung cuộn scroll.
-        StackPane area = new StackPane(scroll, legend.getRoot());
+        // area: StackPane chồng thanh chú thích góc dưới trái và thẻ đang chạy ở góc trên phải.
+        StackPane area = new StackPane(scroll, legend.getRoot(), buildRunningBadge());
         StackPane.setAlignment(legend.getRoot(), Pos.BOTTOM_LEFT);
         StackPane.setMargin(legend.getRoot(), new Insets(0, 0, 12, 12));
+        StackPane.setAlignment(runningBadge, Pos.TOP_RIGHT);
+        StackPane.setMargin(runningBadge, new Insets(12, 12, 0, 0));
         Theme.stylePanel(area);
         area.setStyle(area.getStyle() + "-fx-padding: 1;");
         area.setMinHeight(240);
         return area;
+    }
+
+    // Dựng thẻ chú thích hoạt động nổi ở góc trên phải vùng vẽ.
+    private Node buildRunningBadge() {
+        // Cấu hình hiệu ứng nhấp nháy cho chấm tròn trạng thái.
+        runningPulse.setFromValue(1.0);
+        runningPulse.setToValue(0.28);
+        runningPulse.setAutoReverse(true);
+        runningPulse.setCycleCount(Animation.INDEFINITE);
+        // Khởi tạo thẻ bo tròn cùng bảng màu, ẩn mặc định và cho chuột đi xuyên qua.
+        runningBadge.getChildren().setAll(runningDot, runningLabel);
+        runningBadge.setAlignment(Pos.CENTER_LEFT);
+        runningBadge.setMouseTransparent(true);
+        runningBadge.setMaxHeight(HBox.USE_PREF_SIZE);
+        runningBadge.setMaxWidth(HBox.USE_PREF_SIZE);
+        runningBadge.setVisible(false);
+        runningBadge.setStyle("-fx-background-color: " + Theme.css(Theme.LEAF_PALE) + ";"
+                + "-fx-border-color: " + Theme.css(Theme.CONTROL) + ";"
+                + "-fx-border-width: 1;"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-radius: 14;"
+                + "-fx-padding: 5 11 5 9;");
+        return runningBadge;
+    }
+
+    // Bật hoặc tắt thẻ chú thích cùng hiệu ứng nhấp nháy theo trạng thái phát.
+    private void updateRunningBadge(boolean playing) {
+        // show: chỉ hiện khi đang tự chạy và có mô tả hoạt động hợp lệ.
+        boolean show = playing && !currentActivity.isEmpty();
+        runningBadge.setVisible(show);
+        if (show) {
+            if (runningPulse.getStatus() != Animation.Status.RUNNING) {
+                runningPulse.playFromStart();
+            }
+        } else {
+            runningPulse.stop();
+            runningDot.setOpacity(1.0);
+        }
+    }
+
+    // Chuyển tiêu đề dãy bước thành câu chú thích hoạt động đang diễn ra.
+    private static String describeActivity(AlgorithmTrace trace) {
+        // Bỏ qua khi chưa có dãy bước hoặc tiêu đề rỗng.
+        if (trace == null || trace.getTitle() == null) {
+            return "";
+        }
+        // title: tiêu đề gốc của dãy bước thuật toán sau khi cắt khoảng trắng thừa.
+        String title = trace.getTitle().trim();
+        if (title.isEmpty()) {
+            return "";
+        }
+        // Chuẩn hoá từng nhóm thao tác sang dạng "Đang ...".
+        if (title.startsWith("Dựng cây")) {
+            return "Đang dựng cây";
+        }
+        if (title.startsWith("Tìm khoá ")) {
+            return "Đang " + Character.toLowerCase(title.charAt(0)) + title.substring(1);
+        }
+        if (title.startsWith("Tìm ")) {
+            return "Đang tìm nút " + title.substring(4);
+        }
+        if (title.startsWith("Thêm ")) {
+            return "Đang thêm nút " + title.substring(5);
+        }
+        if (title.startsWith("Xoá ")) {
+            return "Đang xoá nút " + title.substring(4);
+        }
+        if (title.startsWith("Chiều cao của ")) {
+            return "Đang tính chiều cao nút " + title.substring("Chiều cao của ".length());
+        }
+        if (title.startsWith("Độ sâu của ")) {
+            return "Đang tính độ sâu nút " + title.substring("Độ sâu của ".length());
+        }
+        if (title.startsWith("Kế cận sau của ")) {
+            return "Đang tìm kế cận sau của " + title.substring("Kế cận sau của ".length());
+        }
+        if (title.startsWith("Kế cận trước của ")) {
+            return "Đang tìm kế cận trước của " + title.substring("Kế cận trước của ".length());
+        }
+        return "Đang " + Character.toLowerCase(title.charAt(0)) + title.substring(1);
     }
 
     // Cấu hình kích thước cố định và lề cho cột phải.
