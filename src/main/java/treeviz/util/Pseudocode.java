@@ -114,6 +114,42 @@ public final class Pseudocode {
         "int find_depth(Node* r, int v) { return depth(r, v, 1); }"
     };
 
+    // Tính chiều cao của nút trên cây nhị phân.
+    public static final String[] HEIGHT_BINARY = {
+        "int height(treeNode* p) {",
+        "    if (p == NULL) return 0;",
+        "    int hl = height(p->left);",
+        "    int hr = height(p->right);",
+        "    return 1 + max(hl, hr);",
+        "}"
+    };
+
+    // Tính độ sâu của nút v trên cây nhị phân qua hàm find_depth.
+    public static final String[] DEPTH_BINARY = {
+        "int depth(treeNode* r, DataType v, int d) {   // d là độ sâu của nút r",
+        "    if (r == NULL) return -1;",
+        "    if (r->label == v) return d;",
+        "    int dl = depth(r->left, v, d + 1);",
+        "    if (dl > 0) return dl;",
+        "    return depth(r->right, v, d + 1);",
+        "}",
+        "int find_depth(treeNode* r, DataType v) { return depth(r, v, 1); }"
+    };
+
+    // Phân loại cây nhị phân theo ba tính chất: đầy đủ, hoàn chỉnh và cân đối.
+    public static final String[] CLASSIFY_BINARY = {
+        "void classify(treeNode* root) {",
+        "    // 1. Đầy đủ: mọi nút trong có 2 con, mọi lá cùng độ sâu h",
+        "    full = checkFull(root, 1, height(root));",
+        "    // 2. Hoàn chỉnh: duyệt theo mức, không có nút sau ô trống",
+        "    complete = checkComplete(root);",
+        "    // 3. Cân đối: mọi nút có |height(left) - height(right)| <= 1",
+        "    balanced = checkBalanced(root);",
+        "    // Kết luận: đầy đủ => hoàn chỉnh => cân đối",
+        "    return (full, complete, balanced);",
+        "}"
+    };
+
     // ===================== Cây nhị phân tìm kiếm =====================
 
     // Tìm kiếm trên cây nhị phân tìm kiếm.
@@ -289,6 +325,9 @@ public final class Pseudocode {
         TABLE.put("POSTORDER_BINARY", POSTORDER_BINARY);
         TABLE.put("HEIGHT", HEIGHT);
         TABLE.put("DEPTH", DEPTH);
+        TABLE.put("HEIGHT_BINARY", HEIGHT_BINARY);
+        TABLE.put("DEPTH_BINARY", DEPTH_BINARY);
+        TABLE.put("CLASSIFY_BINARY", CLASSIFY_BINARY);
         TABLE.put("BST_SEARCH", BST_SEARCH);
         TABLE.put("BST_MIN_MAX", BST_MIN_MAX);
         TABLE.put("BST_SUCCESSOR", BST_SUCCESSOR);
