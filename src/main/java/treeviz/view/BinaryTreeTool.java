@@ -24,6 +24,15 @@ import treeviz.util.TreeTextParser;
 // Công cụ trực quan hoá các thao tác trên cây nhị phân.
 public class BinaryTreeTool extends TreeTool {
 
+    // Dòng giả mã kiểm tra tính chất đầy đủ.
+    private static final int C_FULL = 3;
+    // Dòng giả mã kiểm tra tính chất hoàn chỉnh.
+    private static final int C_COMPLETE = 5;
+    // Dòng giả mã kiểm tra tính chất cân đối.
+    private static final int C_BALANCED = 7;
+    // Dòng giả mã trả về kết quả phân loại.
+    private static final int C_RESULT = 9;
+
     // Cây nhị phân đang làm việc.
     private BinaryTree<String> tree;
     // Nút chạy duyệt thứ tự trước.
@@ -111,13 +120,13 @@ public class BinaryTreeTool extends TreeTool {
             BinaryNode<String> node = requireNode();
             ListStepRecorder r = new ListStepRecorder();
             TreeMetrics.height(tree, node, r);
-            play(r, "Chiều cao của " + node.getLabel(), null);
+            play(r, "Chiều cao của " + node.getLabel(), "HEIGHT_BINARY");
         } else if (source == depthButton) {
             // node: nút cần đo độ sâu từ gốc; r: bộ ghi từng bước thuật toán.
             BinaryNode<String> node = requireNode();
             ListStepRecorder r = new ListStepRecorder();
             TreeMetrics.depth(tree, node.getLabel(), r);
-            play(r, "Độ sâu của " + node.getLabel(), null);
+            play(r, "Độ sâu của " + node.getLabel(), "DEPTH_BINARY");
         } else if (source == classifyButton) {
             // Nhánh chạy bộ phân loại cây nhị phân.
             classify();
@@ -150,23 +159,23 @@ public class BinaryTreeTool extends TreeTool {
         ListStepRecorder r = new ListStepRecorder();
         List<String> output = new ArrayList<String>();
         // Ghi từng bước kiểm tra cho ba tính chất.
-        addCheck(r, snap, output, "Đầy đủ", BinaryTreeClassifier.checkFull(tree));
-        addCheck(r, snap, output, "Hoàn chỉnh", BinaryTreeClassifier.checkComplete(tree));
-        addCheck(r, snap, output, "Cân đối", BinaryTreeClassifier.checkBalanced(tree));
+        addCheck(r, snap, output, "Đầy đủ", BinaryTreeClassifier.checkFull(tree), C_FULL);
+        addCheck(r, snap, output, "Hoàn chỉnh", BinaryTreeClassifier.checkComplete(tree), C_COMPLETE);
+        addCheck(r, snap, output, "Cân đối", BinaryTreeClassifier.checkBalanced(tree), C_BALANCED);
         // Ghi bước kết luận tổng hợp rồi phát toàn bộ dãy bước.
         r.record(new Step(StepType.INFO, "Kết luận: " + String.join("; ", output)
-                + ". Nhớ rằng: đầy đủ ⇒ hoàn chỉnh ⇒ cân đối.", Step.NO_LINE, new ArrayList<Integer>(), snap, output));
-        play(r, "Phân loại cây nhị phân", null);
+                + ". Nhớ rằng: đầy đủ ⇒ hoàn chỉnh ⇒ cân đối.", C_RESULT, new ArrayList<Integer>(), snap, output));
+        play(r, "Phân loại cây nhị phân", "CLASSIFY_BINARY");
     }
 
     // Ghi một bước kiểm tra tính chất kèm danh sách nút vi phạm.
     private static void addCheck(ListStepRecorder r, TreeSnapshot snap, List<String> output, String name,
-                                 ClassificationResult result) {
+                                 ClassificationResult result, int line) {
         // verdict: chuỗi kết luận ngắn dạng "<tên tính chất>: có/không".
         String verdict = name + (result.isSatisfied() ? ": có" : ": không");
         output.add(verdict);
         // Ghi bước với giải thích chi tiết và các nút vi phạm.
-        r.record(new Step(StepType.CASE, verdict + ". " + result.getExplanation(), Step.NO_LINE,
+        r.record(new Step(StepType.CASE, verdict + ". " + result.getExplanation(), line,
                 result.getViolatingIds(), snap, output));
     }
 

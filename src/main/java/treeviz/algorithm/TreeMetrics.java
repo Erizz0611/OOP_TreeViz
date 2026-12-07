@@ -34,6 +34,18 @@ public final class TreeMetrics {
     // Dòng giả mã trả về -1 khi không tìm thấy trong hàm depth.
     private static final int D_NONE = 11;
 
+    // Dòng giả mã gọi đệ quy hàm height trên cây nhị phân.
+    private static final int HB_CALL = 1;
+    // Dòng giả mã trả về kết quả hàm height trên cây nhị phân.
+    private static final int HB_RETURN = 5;
+
+    // Dòng giả mã gọi đệ quy hàm depth trên cây nhị phân.
+    private static final int DB_CALL = 1;
+    // Dòng giả mã so khớp chính nút hiện tại trong hàm depth cây nhị phân.
+    private static final int DB_SELF = 3;
+    // Dòng giả mã trả về kết quả khi tìm thấy trong cây con trái.
+    private static final int DB_FOUND_LEFT = 5;
+
     // Chặn khởi tạo đối tượng vì chỉ dùng các phương thức tĩnh.
     private TreeMetrics() {
     }
@@ -174,14 +186,14 @@ public final class TreeMetrics {
         }
         // name: nhãn của nút p; hl, hr: chiều cao cây con trái và cây con phải của p.
         String name = String.valueOf(p.getLabel());
-        ctx.visit(p.getId(), "Gọi height(" + name + ")", Step.NO_LINE);
+        ctx.visit(p.getId(), "Gọi height(" + name + ")", HB_CALL);
         int hl = heightRec(p.getLeft(), ctx);
         int hr = heightRec(p.getRight(), ctx);
         // h: chiều cao của nút p (bằng 1 + max(hl, hr)).
         int h = 1 + Math.max(hl, hr);
         ctx.append("h(" + name + ")=" + h);
         ctx.record(StepType.INFO, p.getId(), "height(" + name + ") = 1 + max(" + hl + ", " + hr + ") = " + h,
-                Step.NO_LINE);
+                HB_RETURN);
         return h;
     }
 
@@ -208,13 +220,15 @@ public final class TreeMetrics {
             return NOT_FOUND;
         }
         // Ghi bước xét nút hiện tại và trả về d nếu khớp nhãn.
-        ctx.visit(r.getId(), "Xét " + r.getLabel() + " ở độ sâu " + d, Step.NO_LINE);
+        ctx.visit(r.getId(), "Xét " + r.getLabel() + " ở độ sâu " + d, DB_CALL);
         if (r.getLabel().equals(v)) {
+            ctx.record(StepType.COMPARE, r.getId(), r.getLabel() + " = " + v + " → trả về " + d, DB_SELF);
             return d;
         }
         // dl: độ sâu tìm thấy bên cây con trái (khác NOT_FOUND thì trả về luôn).
         int dl = depthRec(r.getLeft(), v, d + 1, ctx);
         if (dl != NOT_FOUND) {
+            ctx.record(StepType.INFO, r.getId(), "Tìm thấy trong cây con trái → trả về " + dl, DB_FOUND_LEFT);
             return dl;
         }
         return depthRec(r.getRight(), v, d + 1, ctx);
